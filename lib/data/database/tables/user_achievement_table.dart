@@ -12,6 +12,5 @@ class UserAchievements extends Table {
   DateTimeColumn get unlockDate => dateTime().nullable()();
 
   @override
-  Set<Column> get uniqueKeys => {{userId, achievementId},
-  };
+  List<Set<Column>> get uniqueKeys => [{userId, achievementId}];
 }
