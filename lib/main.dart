@@ -1,4 +1,4 @@
-import 'package:birdid/features/home/home_page.dart';
+import 'package:birdid/presentation/views/home_page.dart';
 import 'package:flutter/material.dart';
 
 void main() {
