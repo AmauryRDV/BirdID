@@ -12,7 +12,7 @@ class ScanPage extends StatelessWidget {
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('lib/assets/images/kingfisher.jpg'),
+                image: AssetImage('assets/images/kingfisher.jpg'),
                 fit: BoxFit.cover,
               ),
             ),
