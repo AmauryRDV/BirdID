@@ -1,3 +1,5 @@
+import 'package:birdid/presentation/views/auth_page.dart';
+import 'package:birdid/presentation/views/profile_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +24,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
     Container(color: Colors.white, child: Center(child: Text('Page Carte'))),
     ScanPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Succès'))),
-    Container(color: Colors.white, child: Center(child: Text('Page Profil'))),
+    AuthPage(),
   ];
 
   @override

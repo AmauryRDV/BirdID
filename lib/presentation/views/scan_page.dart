@@ -1,5 +1,10 @@
+import 'dart:io';
+
+import 'package:birdid/data/datasources/remote/inaturalist_remote_data_source.dart';
 import 'package:birdid/presentation/widgets/icon_button.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class ScanPage extends StatelessWidget {
   const ScanPage({super.key});
@@ -75,7 +80,7 @@ class ScanPage extends StatelessWidget {
                     icon: Icons.camera_alt,
                     label: "Photo",
                     color: Colors.pink,
-                    onPressed: () {},
+                    onPressed: (){},
                   ),
                   iconButton(
                     icon: Icons.mic,
