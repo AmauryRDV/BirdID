@@ -1,7 +1,13 @@
-import 'package:birdid/presentation/views/home_page.dart';
+import 'package:birdid/firebase_options.dart';
+import 'package:birdid/presentation/views/auth_page.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
@@ -16,7 +22,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      home: BottomNavBar(),
+      home: const AuthPage(),
     );
   }
 }
