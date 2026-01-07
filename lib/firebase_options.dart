@@ -50,19 +50,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBXT7CsYoeDMzvW3wbeuDNbYl3NXMhvzzE',
-    appId: '1:984940372068:android:64d7d758a510684a05bf71',
-    messagingSenderId: '984940372068',
-    projectId: 'bird-id-3810a',
-    storageBucket: 'bird-id-3810a.firebasestorage.app',
+    apiKey: 'AIzaSyDK96Mmkxlfw2qDXsK_eNhcU0ngSQ_FHs4',
+    appId: '1:389054029842:android:d2de7461edfe871b5038cb',
+    messagingSenderId: '389054029842',
+    projectId: 'bird-id-b44fc',
+    storageBucket: 'bird-id-b44fc.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDHF0IR94SSr7c6juDs_csJiwNJU7ruhPg',
-    appId: '1:984940372068:ios:92ec4accf81ddc6905bf71',
-    messagingSenderId: '984940372068',
-    projectId: 'bird-id-3810a',
-    storageBucket: 'bird-id-3810a.firebasestorage.app',
+    apiKey: 'AIzaSyDZUs1eeSatuFViZwU5zICvTdA3qHaZJ3A',
+    appId: '1:389054029842:ios:2981fee996fb2d935038cb',
+    messagingSenderId: '389054029842',
+    projectId: 'bird-id-b44fc',
+    storageBucket: 'bird-id-b44fc.firebasestorage.app',
     iosBundleId: 'com.example.birdid',
   );
+
 }

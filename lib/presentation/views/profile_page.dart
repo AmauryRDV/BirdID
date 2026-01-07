@@ -1,4 +1,6 @@
+import 'package:birdid/presentation/view_models/auth_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -27,7 +29,36 @@ class ProfilePage extends StatelessWidget {
                   right: 10,
                   child: IconButton(
                     icon: const Icon(Icons.settings, color: Colors.white, size: 30),
-                    onPressed: () {},
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext dialogContext) {
+                          return AlertDialog(
+                            title: const Text('Paramètres'),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ListTile(
+                                  leading: const Icon(Icons.logout),
+                                  title: const Text('Se déconnecter'),
+                                  onTap: () {
+                                    Provider.of<AuthViewModel>(context, listen: false).signOut();
+                                  },
+                                ),
+                              ],
+                            ),
+                            actions: [
+                              TextButton(
+                                child: const Text('Fermer'),
+                                onPressed: () {
+                                  Navigator.of(dialogContext).pop();
+                                },
+                              )
+                            ],
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
                 Positioned(
