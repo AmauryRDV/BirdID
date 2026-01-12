@@ -11,20 +11,22 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
     with _$ObservationsDaoMixin {
   ObservationsDao(super.db);
 
-
   Future<int> insertObservation(ObservationsCompanion obs) =>
       into(observations).insert(obs);
-
 
   Future<Observation?> getObservation(int id) =>
       (select(observations)..where((t) => t.id.equals(id)))
           .getSingleOrNull();
 
+  Stream<List<Observation>> watchAllObservations() {
+    return (select(observations)
+          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+        .watch();
+  }
 
   Future<List<Observation>> getUserObservations(int userId) =>
       (select(observations)..where((t) => t.userId.equals(userId)))
           .get();
-
 
   Future<int> countByUser(int userId) async {
     final query = selectOnly(observations)
@@ -35,7 +37,6 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
     return result.read(observations.id.count()) ?? 0;
   }
 
-
   Future<int> countUniqueBirds(int userId) async {
     final query = selectOnly(observations)
       ..addColumns([observations.birdId])
@@ -45,7 +46,6 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
     final result = await query.get();
     return result.length;
   }
-
 
   Future<int> deleteObservation(int id) =>
       (delete(observations)..where((t) => t.id.equals(id))).go();

@@ -1,16 +1,46 @@
-import 'dart:io';
-
-import 'package:birdid/data/datasources/remote/inaturalist_remote_data_source.dart';
+import 'package:birdid/presentation/view_models/scan_view_model.dart';
 import 'package:birdid/presentation/widgets/icon_button.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 class ScanPage extends StatelessWidget {
   const ScanPage({super.key});
 
+  void _showPicker(BuildContext context, ScanViewModel viewModel) {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Galerie'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  viewModel.pickAndScanImage(context, ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: const Text('Appareil photo'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  viewModel.pickAndScanImage(context, ImageSource.camera);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final viewModel = Provider.of<ScanViewModel>(context);
+
     return Scaffold(
       body: Stack(
         children: [
@@ -80,25 +110,32 @@ class ScanPage extends StatelessWidget {
                     icon: Icons.camera_alt,
                     label: "Photo",
                     color: Colors.pink,
-                    onPressed: (){},
+                    onPressed: () => _showPicker(context, viewModel),
                   ),
                   iconButton(
                     icon: Icons.mic,
                     label: "Audio",
                     color: Colors.green,
-                    onPressed: () {},
+                    onPressed: () {
+                    },
                   ),
                 ],
               ),
             ),
           ),
+          if (!viewModel.isModelLoaded)
+            Container(
+              color: Colors.black54,
+              child: const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-//Visuel: Permet de faire la courbe du bas de l'écran
 class BottomCurveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

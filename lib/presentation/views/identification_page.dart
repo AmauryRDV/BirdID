@@ -1,12 +1,32 @@
+import 'dart:io';
+import 'package:birdid/data/models/bird.dart';
+import 'package:birdid/presentation/views/observation_creation_page.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MaterialApp(home: SpeciesResultPage()));
+class IdentificationPage extends StatelessWidget {
+  final File imageFile;
+  final List<Map<String, dynamic>> results;
 
-class SpeciesResultPage extends StatelessWidget {
-  const SpeciesResultPage({super.key});
+  const IdentificationPage({
+    super.key,
+    required this.imageFile,
+    required this.results,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final BirdModel mainBird = results[0]['bird'];
+    final mainConfidence = (results[0]['prob'] * 100).toStringAsFixed(1);
+
+    String frequencyNote;
+    if (mainBird.rarity == 'common') {
+      frequencyNote = "Note : Cette espèce est considérée comme commune.";
+    } else if (mainBird.rarity == 'rare') {
+      frequencyNote = "Note : Cette espèce est considérée comme rare.";
+    } else {
+      frequencyNote = "Note : Cette espèce est considérée comme très rare.";
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFFDF7F0),
       body: SafeArea(
@@ -19,29 +39,31 @@ class SpeciesResultPage extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   icon: const Icon(Icons.close, size: 30),
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
 
-              const Text(
-                "Nom Espèce en Français",
-                style: TextStyle(
+              Text(
+                mainBird.birdName,
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF006699),
                   decoration: TextDecoration.underline,
                 ),
               ),
-              const Text(
-                "Nom scientifique",
-                style: TextStyle(
+              Text(
+                mainBird.latinBirdName,
+                style: const TextStyle(
                   fontSize: 20,
                   fontStyle: FontStyle.italic,
-                  fontFamily: 'Serif',
                   color: Color(0xFF334477),
                 ),
               ),
-              const Text("Pourcentage %", style: TextStyle(color: Color(0xFF334477))),
+              Text(
+                "Confiance : $mainConfidence %", 
+                style: const TextStyle(color: Color(0xFF334477), fontWeight: FontWeight.w500)
+              ),
 
               const SizedBox(height: 20),
 
@@ -51,22 +73,27 @@ class SpeciesResultPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.grey[300],
                   border: Border.all(color: Colors.orange.shade200, width: 3),
+                  image: DecorationImage(
+                    image: FileImage(imageFile),
+                    fit: BoxFit.cover,
+                  ),
                   boxShadow: const [
                     BoxShadow(color: Colors.black26, offset: Offset(4, 4), blurRadius: 4)
                   ],
-                ),
-                child: const Center(
-                  child: Text("Photo", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF334477))),
                 ),
               ),
 
               const SizedBox(height: 10),
 
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Nombres de points : X ", style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334477))),
-                  Icon(Icons.telegram, color: Colors.blue),
+                  Text(
+                    "Habitat : ${mainBird.habitat ?? 'Inconnu'}", 
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334477))
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.location_on, color: Colors.green),
                 ],
               ),
 
@@ -78,9 +105,11 @@ class SpeciesResultPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF5EEDC),
                   border: Border.all(color: Colors.orange.shade100),
-                  boxShadow: const [BoxShadow(color: Colors.black12, offset: Offset(2, 2), blurRadius: 2)],
                 ),
-                child: const Text("Funfact :......", style: TextStyle(fontSize: 12)),
+                child: Text(
+                  frequencyNote,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
 
               const SizedBox(height: 20),
@@ -89,39 +118,50 @@ class SpeciesResultPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => ObservationCreationPage(
+                            imageFile: imageFile,
+                            birdData: mainBird.toJson(),
+                          ),
+                        ),
+                      );
+                    },
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0088AA)),
                     child: const Text("Noter dans mon carnet", style: TextStyle(color: Colors.white)),
                   ),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.grey[300]),
-                    child: const Text("Relevé suivant", style: TextStyle(color: Colors.black)),
+                    child: const Text("Retour", style: TextStyle(color: Colors.black)),
                   ),
                 ],
               ),
 
               const SizedBox(height: 20),
 
-              Container(
-                padding: const EdgeInsets.all(15),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.orange.shade200),
+              if (results.length > 1)
+                Container(
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.orange.shade200),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Autres espèces potentielles",
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF334477)),
+                      ),
+                      const SizedBox(height: 15),
+                      ...results.skip(1).map((res) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _buildSpeciesRow(context, res),
+                      )).toList(),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Autres espèces potentielles",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF334477)),
-                    ),
-                    const SizedBox(height: 15),
-                    _buildSpeciesRow("Espèce n° 2"),
-                    const SizedBox(height: 10),
-                    _buildSpeciesRow("Espèce n° 3"),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -129,7 +169,10 @@ class SpeciesResultPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSpeciesRow(String name) {
+  Widget _buildSpeciesRow(BuildContext context, Map<String, dynamic> res) {
+    final BirdModel bird = res['bird'];
+    final confidence = (res['prob'] * 100).toStringAsFixed(1);
+
     return Row(
       children: [
         Container(
@@ -140,24 +183,23 @@ class SpeciesResultPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.teal.shade100),
           ),
-          child: const Icon(Icons.backup),
+          child: const Icon(Icons.info_outline, color: Colors.teal),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334477))),
-              const Text("Pourcentage %", style: TextStyle(fontSize: 12)),
+              Text(bird.birdName, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334477))),
+              Text("$confidence %", style: const TextStyle(fontSize: 12)),
             ],
           ),
         ),
         ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFF3C66B),
-            elevation: 3,
-          ),
+          onPressed: () {
+            // Logique pour changer l'oiseau principal
+          },
+          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF3C66B)),
           child: const Text("Choisir", style: TextStyle(color: Colors.black)),
         ),
       ],

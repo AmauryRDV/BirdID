@@ -1,3 +1,4 @@
+import 'package:birdid/presentation/views/notebook_page.dart';
 import 'package:birdid/presentation/views/profile_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
@@ -14,7 +15,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   int _page = 2;
 
   final List<Widget> _pages = [
-    Container(color: Colors.white, child: Center(child: Text('Page Accueil'))),
+    NotebookPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Carte'))),
     ScanPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Succès'))),
