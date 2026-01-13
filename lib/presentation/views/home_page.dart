@@ -1,10 +1,10 @@
-import 'package:birdid/features/scan/scan_page.dart';
+import 'package:birdid/presentation/views/notebook_page.dart';
+import 'package:birdid/presentation/views/profile_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
 
-
-void main() => runApp(MaterialApp(home: BottomNavBar()));
+import 'scan_page.dart';
 
 class BottomNavBar extends StatefulWidget {
   @override
@@ -12,22 +12,19 @@ class BottomNavBar extends StatefulWidget {
 }
 
 class _BottomNavBarState extends State<BottomNavBar> {
-  int _page = 0;
-
+  int _page = 2;
 
   final List<Widget> _pages = [
-
-    Container(color: Colors.white, child: Center(child: Text('Page Accueil'))),
+    NotebookPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Carte'))),
     ScanPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Succès'))),
-    Container(color: Colors.white, child: Center(child: Text('Page Profil'))),
+    const ProfilePage(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
         body: _pages[_page],
         bottomNavigationBar: CurvedNavigationBar(
           index: _page,
