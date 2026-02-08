@@ -1,10 +1,10 @@
-import 'package:birdid/presentation/views/notebook_page.dart';
-import 'package:birdid/presentation/views/profile_page.dart';
+import 'package:birdid/ui/notebook_page/notebook_page.dart';
+import 'package:birdid/ui/profile_page/profile_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
 
-import 'scan_page.dart';
+import 'scan_page/scan_page.dart';
 
 class BottomNavBar extends StatefulWidget {
   @override

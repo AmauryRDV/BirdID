@@ -1,4 +1,4 @@
-import 'package:birdid/presentation/view_models/auth_view_model.dart';
+import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

@@ -1,7 +1,7 @@
-import 'package:birdid/data/datasources/app_database.dart';
-import 'package:birdid/data/datasources/local/tables/achievement_table.dart';
-import 'package:birdid/data/datasources/local/tables/bird_table.dart';
-import 'package:birdid/data/datasources/local/tables/user_table.dart';
+import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/data/services/local/tables/achievement_table.dart';
+import 'package:birdid/data/services/local/tables/bird_table.dart';
+import 'package:birdid/data/services/local/tables/user_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

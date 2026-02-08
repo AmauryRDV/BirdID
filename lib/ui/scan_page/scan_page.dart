@@ -1,5 +1,5 @@
-import 'package:birdid/presentation/view_models/scan_view_model.dart';
-import 'package:birdid/presentation/widgets/icon_button.dart';
+import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
+import 'package:birdid/ui/common_widgets/icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';

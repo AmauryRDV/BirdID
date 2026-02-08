@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:birdid/data/models/bird.dart';
-import 'package:birdid/presentation/views/identification_page.dart';
+import 'package:birdid/domain/models/bird.dart';
+import 'package:birdid/ui/identification_page/identification_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';

@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import '../../app_database.dart';
+import '../app_database.dart';
 import '../tables/user_achievement_table.dart';
 import '../tables/achievement_table.dart';
 import '../tables/user_table.dart';

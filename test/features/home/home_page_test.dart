@@ -1,5 +1,5 @@
-import 'package:birdid/presentation/views/home_page.dart';
-import 'package:birdid/presentation/views/scan_page.dart';
+import 'package:birdid/ui/home_page.dart';
+import 'package:birdid/ui/scan_page/scan_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

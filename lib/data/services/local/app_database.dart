@@ -4,17 +4,17 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'local/tables/user_table.dart';
-import 'local/tables/bird_table.dart';
-import 'local/tables/observation_table.dart';
-import 'local/tables/achievement_table.dart';
-import 'local/tables/user_achievement_table.dart';
+import 'tables/user_table.dart';
+import 'tables/bird_table.dart';
+import 'tables/observation_table.dart';
+import 'tables/achievement_table.dart';
+import 'tables/user_achievement_table.dart';
 
-import 'local/daos/users_dao.dart';
-import 'local/daos/birds_dao.dart';
-import 'local/daos/observations_dao.dart';
-import 'local/daos/achievements_dao.dart';
-import 'local/daos/user_achievement_dao.dart';
+import 'daos/users_dao.dart';
+import 'daos/birds_dao.dart';
+import 'daos/observations_dao.dart';
+import 'daos/achievements_dao.dart';
+import 'daos/user_achievement_dao.dart';
 
 part 'app_database.g.dart';
 

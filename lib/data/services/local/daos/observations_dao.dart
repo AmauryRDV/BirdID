@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import '../../app_database.dart';
+import '../app_database.dart';
 import '../tables/observation_table.dart';
 import '../tables/bird_table.dart';
 import '../tables/user_table.dart';

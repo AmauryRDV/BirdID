@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:birdid/data/models/bird.dart';
-import 'package:birdid/presentation/views/observation_creation_page.dart';
+import 'package:birdid/domain/models/bird.dart';
+import 'package:birdid/ui/observation_creation_page/observation_creation_page.dart';
 import 'package:flutter/material.dart';
 
 class IdentificationPage extends StatelessWidget {

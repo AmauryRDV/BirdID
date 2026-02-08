@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:birdid/data/datasources/app_database.dart';
+import 'package:birdid/data/services/local/app_database.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
