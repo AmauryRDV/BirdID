@@ -1,6 +1,7 @@
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/firebase_options.dart';
 import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
+import 'package:birdid/ui/scan_page/scan_page.dart';
 import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/home_page.dart';
@@ -14,7 +15,7 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  
+
   final database = AppDatabase();
 
   runApp(
@@ -33,7 +34,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthViewModel()),
         ChangeNotifierProvider(create: (_) => ScanViewModel()),
       ],
       child: MaterialApp(
@@ -43,13 +43,13 @@ class MyApp extends StatelessWidget {
           primarySwatch: Colors.blue,
           visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-        home: const AuthWrapper(),
+        home: ScanPage(),
       ),
     );
   }
 }
 
-class AuthWrapper extends StatelessWidget {
+/*class AuthWrapper extends StatelessWidget {
   const AuthWrapper({super.key});
 
   @override
@@ -67,4 +67,4 @@ class AuthWrapper extends StatelessWidget {
       },
     );
   }
-}
+}*/

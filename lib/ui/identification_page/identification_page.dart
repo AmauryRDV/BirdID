@@ -1,7 +1,11 @@
 import 'dart:io';
+import 'package:birdid/data/repositories/observation_repository.dart';
+import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/domain/models/bird.dart';
 import 'package:birdid/ui/observation_creation_page/observation_creation_page.dart';
+import 'package:birdid/ui/observation_creation_page/view_models/observation_creation_model.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class IdentificationPage extends StatelessWidget {
   final File imageFile;
@@ -121,9 +125,16 @@ class IdentificationPage extends StatelessWidget {
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => ObservationCreationPage(
-                            imageFile: imageFile,
-                            birdData: mainBird.toJson(),
+                          builder: (navigatorContext) => ChangeNotifierProvider(
+                            create: (BuildContext vmContext) {
+                              final appDatabase = Provider.of<AppDatabase>(navigatorContext, listen: false);
+                              final observationRepository = ObservationRepository(appDatabase);
+                              return ObservationCreationViewModel(observationRepository);
+                            },
+                            child: ObservationCreationPage(
+                              imageFile: imageFile,
+                              birdData: mainBird.toJson(),
+                            ),
                           ),
                         ),
                       );
@@ -197,7 +208,6 @@ class IdentificationPage extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () {
-            // Logique pour changer l'oiseau principal
           },
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF3C66B)),
           child: const Text("Choisir", style: TextStyle(color: Colors.black)),
