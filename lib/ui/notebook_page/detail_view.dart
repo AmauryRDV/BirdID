@@ -22,17 +22,19 @@ class DetailView extends StatelessWidget {
     final dateFormat = DateFormat('dd MMM yyyy');
     final timeFormat = DateFormat('HH:mm');
 
+    print('Looking for bird with latin name: ${observation.latinBirdName}');
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: FutureBuilder<BirdModel?>(
-          future: birdRepository.getBirdById(observation.birdId),
+          future: birdRepository.getBirdByLatinName(observation.latinBirdName),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
             if (snapshot.data == null) {
-              return const Center(child: Text('Bird not found.'));
+              return Center(child: Text('Bird not found for latin name: ${observation.latinBirdName}.'));
             }
 
             final bird = snapshot.data!;

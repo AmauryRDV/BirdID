@@ -22,4 +22,20 @@ class BirdRepository {
       rarity: birdData.rarity,
     );
   }
+
+  Future<BirdModel?> getBirdByLatinName(String latinName) async {
+    final birdData = await _db.birdsDao.getBirdByLatinName(latinName);
+    if (birdData == null) {
+      return null;
+    }
+    return BirdModel(
+      id: birdData.id,
+      birdName: birdData.birdName,
+      latinBirdName: birdData.latinBirdName,
+      media: birdData.media,
+      funfact: birdData.funfact,
+      rarity: birdData.rarity,
+    );
+
+}
 }

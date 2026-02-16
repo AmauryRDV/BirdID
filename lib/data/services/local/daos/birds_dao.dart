@@ -25,6 +25,8 @@ class BirdsDao extends DatabaseAccessor<AppDatabase> with _$BirdsDaoMixin {
   Future<Bird?> getBird(int id) =>
       (select(birds)..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
 
+  Future<Bird?> getBirdByLatinName(String latinName) =>
+      (select(birds)..where((tbl) => tbl.latinBirdName.equals(latinName))).getSingleOrNull();
 
   Future<List<Bird>> getAllBirds() =>
       (select(birds)..orderBy([(t) => OrderingTerm.asc(t.birdName)])).get();
