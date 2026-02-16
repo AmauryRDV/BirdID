@@ -17,6 +17,7 @@ class BirdModel {
     this.habitat,
   });
 
+
   factory BirdModel.fromJson(Map<String, dynamic> json) {
     return BirdModel(
       id: json['id'],

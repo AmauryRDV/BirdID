@@ -2,7 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:birdid/data/services/local/app_database.dart';
-import 'view_models/notebook_view_model.dart';
+import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
+import 'package:birdid/ui/notebook_page/detail_view.dart';
 
 class NotebookPage extends StatelessWidget {
   const NotebookPage({super.key});
@@ -10,6 +11,12 @@ class NotebookPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<NotebookViewModel>();
+
+    if (viewModel.selectedObservation != null) {
+      return DetailView(
+        observation: viewModel.selectedObservation!,
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -105,25 +112,31 @@ class NotebookPage extends StatelessWidget {
           mainAxisSpacing: 10,
         ),
         delegate: SliverChildBuilderDelegate(
-              (context, index) => _buildPhotoCard(observations[index]),
+              (context, index) => _buildPhotoCard(context, observations[index]),
           childCount: observations.length,
         ),
       ),
     );
   }
 
-  Widget _buildPhotoCard(Observation obs) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black87, width: 1),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(11),
-        child: obs.media != null
-            ? Image.file(File(obs.media!), fit: BoxFit.cover)
-            : const Icon(Icons.image_not_supported, size: 20),
+  Widget _buildPhotoCard(BuildContext context, Observation obs) {
+    final viewModel = context.read<NotebookViewModel>();
+    return GestureDetector(
+      onTap: () {
+        viewModel.selectObservation(obs);
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.black87, width: 1),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(11),
+          child: obs.media != null
+              ? Image.file(File(obs.media!), fit: BoxFit.cover)
+              : const Icon(Icons.image_not_supported, size: 20),
+        ),
       ),
     );
   }

@@ -1,14 +1,16 @@
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/firebase_options.dart';
-import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
-import 'package:birdid/ui/scan_page/scan_page.dart';
-import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
+import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:birdid/ui/home_page.dart';
+import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
+import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'data/repositories/bird_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,24 +34,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final database = Provider.of<AppDatabase>(context, listen: false);
+
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
         ChangeNotifierProvider(create: (_) => ScanViewModel()),
+        ChangeNotifierProvider(create: (_) => NotebookViewModel(database)),
+        Provider<AppDatabase>(create: (context) => database),
+        Provider<BirdRepository>(create: (context) => BirdRepository(database)),
       ],
       child: MaterialApp(
         title: 'BirdId',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          primarySwatch: Colors.blue,
+          primaryColor: const Color(0xFF4A89BF),
           visualDensity: VisualDensity.adaptivePlatformDensity,
+          useMaterial3: true,
         ),
-        home: ScanPage(),
+        home: const AuthWrapper(),
       ),
     );
   }
 }
 
-/*class AuthWrapper extends StatelessWidget {
+class AuthWrapper extends StatelessWidget {
   const AuthWrapper({super.key});
 
   @override
@@ -58,13 +67,14 @@ class MyApp extends StatelessWidget {
       stream: fb.FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
-        if (snapshot.hasData) {
-          return BottomNavBar();
-        }
-        return const AuthPage();
+
+        return BottomNavBar();
+
       },
     );
   }
-}*/
+}

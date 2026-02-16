@@ -7,6 +7,19 @@ class NotebookViewModel extends ChangeNotifier {
 
   NotebookViewModel(this._database);
 
+  Observation? _selectedObservation;
+  Observation? get selectedObservation => _selectedObservation;
+
+  void selectObservation(Observation observation) {
+    _selectedObservation = observation;
+    notifyListeners();
+  }
+
+  void clearSelectedObservation() {
+    _selectedObservation = null;
+    notifyListeners();
+  }
+
   Stream<Map<String, List<Observation>>> get groupedObservationsStream {
     return _database.observationsDao.watchAllObservations().map((observations) {
       return _groupObservations(observations);
