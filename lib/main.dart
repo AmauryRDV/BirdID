@@ -1,16 +1,16 @@
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/firebase_options.dart';
-import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:birdid/ui/home_page.dart';
+import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import 'data/repositories/bird_repository.dart';
+import 'data/services/local/database_seeder.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +19,13 @@ Future<void> main() async {
   );
 
   final database = AppDatabase();
+
+  try {
+    final seeder = DatabaseSeeder(database);
+    await seeder.databaseSeeder();
+  } catch (e) {
+    print("Erreur lors du seeding: $e");
+  }
 
   runApp(
     Provider<AppDatabase>(
@@ -41,6 +48,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
         ChangeNotifierProvider(create: (_) => ScanViewModel()),
         ChangeNotifierProvider(create: (_) => NotebookViewModel(database)),
+        ChangeNotifierProvider(create: (context) => MapViewModel(context.read<AppDatabase>())),
         Provider<AppDatabase>(create: (context) => database),
         Provider<BirdRepository>(create: (context) => BirdRepository(database)),
       ],
@@ -72,7 +80,7 @@ class AuthWrapper extends StatelessWidget {
           );
         }
 
-        return BottomNavBar();
+          return BottomNavBar();
 
       },
     );

@@ -4,6 +4,7 @@ import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
 
+import 'map_page/map_page.dart';
 import 'scan_page/scan_page.dart';
 
 class BottomNavBar extends StatefulWidget {
@@ -16,7 +17,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   final List<Widget> _pages = [
     NotebookPage(),
-    Container(color: Colors.white, child: Center(child: Text('Page Carte'))),
+    MapPage(),
     ScanPage(),
     Container(color: Colors.white, child: Center(child: Text('Page Succès'))),
     const ProfilePage(),

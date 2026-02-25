@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:birdid/data/services/local/app_database.dart';
-import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/domain/models/bird.dart';
@@ -21,8 +20,6 @@ class DetailView extends StatelessWidget {
     final viewModel = context.read<NotebookViewModel>();
     final dateFormat = DateFormat('dd MMM yyyy');
     final timeFormat = DateFormat('HH:mm');
-
-    print('Looking for bird with latin name: ${observation.latinBirdName}');
 
     return Scaffold(
       backgroundColor: Colors.white,

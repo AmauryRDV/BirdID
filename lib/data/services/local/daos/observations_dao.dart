@@ -23,6 +23,12 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
           ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
         .watch();
   }
+  
+  Future<List<Observation>> getAllObservations() {
+    return (select(observations)
+          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+        .get();
+  }
 
   Future<List<Observation>> getUserObservations(int userId) =>
       (select(observations)..where((t) => t.userId.equals(userId)))

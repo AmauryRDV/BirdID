@@ -112,13 +112,13 @@ class ScanPage extends StatelessWidget {
                     color: Colors.pink,
                     onPressed: () => _showPicker(context, viewModel),
                   ),
-                  iconButton(
-                    icon: Icons.mic,
-                    label: "Audio",
-                    color: Colors.green,
-                    onPressed: () {
-                    },
-                  ),
+                  //iconButton(
+                  //  icon: Icons.mic,
+                  //  label: "Audio",
+                  //  color: Colors.green,
+                  //  onPressed: () {
+                  //  },
+                  //),
                 ],
               ),
             ),
