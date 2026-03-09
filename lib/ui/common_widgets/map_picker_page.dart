@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+class MapPickerPage extends StatefulWidget {
+  final LatLng? initialLocation;
+
+  const MapPickerPage({
+    super.key,
+    this.initialLocation,
+  });
+
+  @override
+  State<MapPickerPage> createState() => _MapPickerPageState();
+}
+
+class _MapPickerPageState extends State<MapPickerPage> {
+  late LatLng _pickedLocation;
+  String _address = "Selected Location";
+  final MapController _mapController = MapController();
+  final Set<Marker> _markers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _pickedLocation = widget.initialLocation ?? const LatLng(37.422131, -122.084801);
+
+    _markers.add(
+      Marker(
+        width: 80.0,
+        height: 80.0,
+        point: _pickedLocation,
+        child: const Icon(Icons.location_on, color: Colors.red, size: 40.0),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Sélectionner un lieu"),
+        backgroundColor: const Color(0xFF4A89BF),
+      ),
+      body: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _pickedLocation,
+              initialZoom: 14.0,
+              onTap: (tapPosition, point) {
+                setState(() {
+                  _pickedLocation = point;
+                  _markers.clear();
+                  _markers.add(
+                    Marker(
+                      width: 80.0,
+                      height: 80.0,
+                      point: _pickedLocation,
+                      child: const Icon(Icons.location_on, color: Colors.red, size: 40.0),
+                    ),
+                  );
+                });
+              },
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.app',
+              ),
+              MarkerLayer(markers: _markers.toList()),
+            ],
+          ),
+          Positioned(
+            bottom: 20,
+            left: 20,
+            right: 20,
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    _address,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop({
+                      'latitude': _pickedLocation.latitude,
+                      'longitude': _pickedLocation.longitude,
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF4A89BF),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  ),
+                  child: const Text(
+                    "CONFIRMER LA SÉLECTION",
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

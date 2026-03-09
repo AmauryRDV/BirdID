@@ -18,6 +18,8 @@ class Observations extends Table {
   DateTimeColumn get date => dateTime()();
   DateTimeColumn get hour => dateTime()();
   TextColumn get coordinate => text()();
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
   TextColumn get size => text().nullable()();
   TextColumn get gender => text().nullable()();
 

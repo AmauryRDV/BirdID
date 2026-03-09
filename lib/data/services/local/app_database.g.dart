@@ -1012,6 +1012,28 @@ class $ObservationsTable extends Observations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sizeMeta = const VerificationMeta('size');
   @override
   late final GeneratedColumn<String> size = GeneratedColumn<String>(
@@ -1072,6 +1094,8 @@ class $ObservationsTable extends Observations
     date,
     hour,
     coordinate,
+    latitude,
+    longitude,
     size,
     gender,
     localisationConfidentiality,
@@ -1169,6 +1193,18 @@ class $ObservationsTable extends Observations
     } else if (isInserting) {
       context.missing(_coordinateMeta);
     }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
     if (data.containsKey('size')) {
       context.handle(
         _sizeMeta,
@@ -1252,6 +1288,14 @@ class $ObservationsTable extends Observations
         DriftSqlType.string,
         data['${effectivePrefix}coordinate'],
       )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
       size: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}size'],
@@ -1289,6 +1333,8 @@ class Observation extends DataClass implements Insertable<Observation> {
   final DateTime date;
   final DateTime hour;
   final String coordinate;
+  final double? latitude;
+  final double? longitude;
   final String? size;
   final String? gender;
   final bool localisationConfidentiality;
@@ -1305,6 +1351,8 @@ class Observation extends DataClass implements Insertable<Observation> {
     required this.date,
     required this.hour,
     required this.coordinate,
+    this.latitude,
+    this.longitude,
     this.size,
     this.gender,
     required this.localisationConfidentiality,
@@ -1330,6 +1378,12 @@ class Observation extends DataClass implements Insertable<Observation> {
     map['date'] = Variable<DateTime>(date);
     map['hour'] = Variable<DateTime>(hour);
     map['coordinate'] = Variable<String>(coordinate);
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
     if (!nullToAbsent || size != null) {
       map['size'] = Variable<String>(size);
     }
@@ -1360,6 +1414,12 @@ class Observation extends DataClass implements Insertable<Observation> {
       date: Value(date),
       hour: Value(hour),
       coordinate: Value(coordinate),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
       size: size == null && nullToAbsent ? const Value.absent() : Value(size),
       gender: gender == null && nullToAbsent
           ? const Value.absent()
@@ -1386,6 +1446,8 @@ class Observation extends DataClass implements Insertable<Observation> {
       date: serializer.fromJson<DateTime>(json['date']),
       hour: serializer.fromJson<DateTime>(json['hour']),
       coordinate: serializer.fromJson<String>(json['coordinate']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
       size: serializer.fromJson<String?>(json['size']),
       gender: serializer.fromJson<String?>(json['gender']),
       localisationConfidentiality: serializer.fromJson<bool>(
@@ -1411,6 +1473,8 @@ class Observation extends DataClass implements Insertable<Observation> {
       'date': serializer.toJson<DateTime>(date),
       'hour': serializer.toJson<DateTime>(hour),
       'coordinate': serializer.toJson<String>(coordinate),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
       'size': serializer.toJson<String?>(size),
       'gender': serializer.toJson<String?>(gender),
       'localisationConfidentiality': serializer.toJson<bool>(
@@ -1432,6 +1496,8 @@ class Observation extends DataClass implements Insertable<Observation> {
     DateTime? date,
     DateTime? hour,
     String? coordinate,
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
     Value<String?> size = const Value.absent(),
     Value<String?> gender = const Value.absent(),
     bool? localisationConfidentiality,
@@ -1448,6 +1514,8 @@ class Observation extends DataClass implements Insertable<Observation> {
     date: date ?? this.date,
     hour: hour ?? this.hour,
     coordinate: coordinate ?? this.coordinate,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
     size: size.present ? size.value : this.size,
     gender: gender.present ? gender.value : this.gender,
     localisationConfidentiality:
@@ -1473,6 +1541,8 @@ class Observation extends DataClass implements Insertable<Observation> {
       coordinate: data.coordinate.present
           ? data.coordinate.value
           : this.coordinate,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
       size: data.size.present ? data.size.value : this.size,
       gender: data.gender.present ? data.gender.value : this.gender,
       localisationConfidentiality: data.localisationConfidentiality.present
@@ -1498,6 +1568,8 @@ class Observation extends DataClass implements Insertable<Observation> {
           ..write('date: $date, ')
           ..write('hour: $hour, ')
           ..write('coordinate: $coordinate, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
           ..write('size: $size, ')
           ..write('gender: $gender, ')
           ..write('localisationConfidentiality: $localisationConfidentiality, ')
@@ -1519,6 +1591,8 @@ class Observation extends DataClass implements Insertable<Observation> {
     date,
     hour,
     coordinate,
+    latitude,
+    longitude,
     size,
     gender,
     localisationConfidentiality,
@@ -1539,6 +1613,8 @@ class Observation extends DataClass implements Insertable<Observation> {
           other.date == this.date &&
           other.hour == this.hour &&
           other.coordinate == this.coordinate &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
           other.size == this.size &&
           other.gender == this.gender &&
           other.localisationConfidentiality ==
@@ -1558,6 +1634,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
   final Value<DateTime> date;
   final Value<DateTime> hour;
   final Value<String> coordinate;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
   final Value<String?> size;
   final Value<String?> gender;
   final Value<bool> localisationConfidentiality;
@@ -1574,6 +1652,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     this.date = const Value.absent(),
     this.hour = const Value.absent(),
     this.coordinate = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
     this.size = const Value.absent(),
     this.gender = const Value.absent(),
     this.localisationConfidentiality = const Value.absent(),
@@ -1591,6 +1671,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     required DateTime date,
     required DateTime hour,
     required String coordinate,
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
     this.size = const Value.absent(),
     this.gender = const Value.absent(),
     this.localisationConfidentiality = const Value.absent(),
@@ -1614,6 +1696,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     Expression<DateTime>? date,
     Expression<DateTime>? hour,
     Expression<String>? coordinate,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
     Expression<String>? size,
     Expression<String>? gender,
     Expression<bool>? localisationConfidentiality,
@@ -1631,6 +1715,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
       if (date != null) 'date': date,
       if (hour != null) 'hour': hour,
       if (coordinate != null) 'coordinate': coordinate,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
       if (size != null) 'size': size,
       if (gender != null) 'gender': gender,
       if (localisationConfidentiality != null)
@@ -1652,6 +1738,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     Value<DateTime>? date,
     Value<DateTime>? hour,
     Value<String>? coordinate,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
     Value<String?>? size,
     Value<String?>? gender,
     Value<bool>? localisationConfidentiality,
@@ -1669,6 +1757,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
       date: date ?? this.date,
       hour: hour ?? this.hour,
       coordinate: coordinate ?? this.coordinate,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       size: size ?? this.size,
       gender: gender ?? this.gender,
       localisationConfidentiality:
@@ -1713,6 +1803,12 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     if (coordinate.present) {
       map['coordinate'] = Variable<String>(coordinate.value);
     }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
     if (size.present) {
       map['size'] = Variable<String>(size.value);
     }
@@ -1744,6 +1840,8 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
           ..write('date: $date, ')
           ..write('hour: $hour, ')
           ..write('coordinate: $coordinate, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
           ..write('size: $size, ')
           ..write('gender: $gender, ')
           ..write('localisationConfidentiality: $localisationConfidentiality, ')
@@ -3331,6 +3429,8 @@ typedef $$ObservationsTableCreateCompanionBuilder =
       required DateTime date,
       required DateTime hour,
       required String coordinate,
+      Value<double?> latitude,
+      Value<double?> longitude,
       Value<String?> size,
       Value<String?> gender,
       Value<bool> localisationConfidentiality,
@@ -3349,6 +3449,8 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
       Value<DateTime> date,
       Value<DateTime> hour,
       Value<String> coordinate,
+      Value<double?> latitude,
+      Value<double?> longitude,
       Value<String?> size,
       Value<String?> gender,
       Value<bool> localisationConfidentiality,
@@ -3447,6 +3549,16 @@ class $$ObservationsTableFilterComposer
 
   ColumnFilters<String> get coordinate => $composableBuilder(
     column: $table.coordinate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3571,6 +3683,16 @@ class $$ObservationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get size => $composableBuilder(
     column: $table.size,
     builder: (column) => ColumnOrderings(column),
@@ -3680,6 +3802,12 @@ class $$ObservationsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
   GeneratedColumn<String> get size =>
       $composableBuilder(column: $table.size, builder: (column) => column);
 
@@ -3782,6 +3910,8 @@ class $$ObservationsTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<DateTime> hour = const Value.absent(),
                 Value<String> coordinate = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 Value<String?> size = const Value.absent(),
                 Value<String?> gender = const Value.absent(),
                 Value<bool> localisationConfidentiality = const Value.absent(),
@@ -3798,6 +3928,8 @@ class $$ObservationsTableTableManager
                 date: date,
                 hour: hour,
                 coordinate: coordinate,
+                latitude: latitude,
+                longitude: longitude,
                 size: size,
                 gender: gender,
                 localisationConfidentiality: localisationConfidentiality,
@@ -3816,6 +3948,8 @@ class $$ObservationsTableTableManager
                 required DateTime date,
                 required DateTime hour,
                 required String coordinate,
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 Value<String?> size = const Value.absent(),
                 Value<String?> gender = const Value.absent(),
                 Value<bool> localisationConfidentiality = const Value.absent(),
@@ -3832,6 +3966,8 @@ class $$ObservationsTableTableManager
                 date: date,
                 hour: hour,
                 coordinate: coordinate,
+                latitude: latitude,
+                longitude: longitude,
                 size: size,
                 gender: gender,
                 localisationConfidentiality: localisationConfidentiality,

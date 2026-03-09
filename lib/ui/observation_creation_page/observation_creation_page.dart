@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:birdid/ui/common_widgets/location_picker_field.dart';
 
 class ObservationCreationPage extends StatelessWidget {
   final File imageFile;
@@ -48,7 +49,6 @@ class ObservationCreationPage extends StatelessWidget {
     final locationController = TextEditingController(text: viewModel.location);
     final noteController = TextEditingController(text: viewModel.note);
 
-    locationController.addListener(() => viewModel.setLocation(locationController.text));
     noteController.addListener(() => viewModel.setNote(noteController.text));
 
     Widget _buildSectionTitle(String title) {
@@ -166,7 +166,14 @@ class ObservationCreationPage extends StatelessWidget {
             _buildSectionTitle("Où et quand ?"),
             _buildPickerField(icon: Icons.calendar_today, hint: "Date", controller: dateController, onTap: () => _selectDate(context, viewModel)),
             _buildPickerField(icon: Icons.access_time, hint: "Heure", controller: timeController, onTap: () => _selectTime(context, viewModel)),
-            _buildTextField(Icons.location_on, "Lieu de l'observation", locationController, (value) => viewModel.setLocation(value), suffixIcon: Icons.my_location),
+            LocationPickerField(
+              controller: locationController,
+              onLocationSelected: (latitude, longitude, address) {
+                viewModel.setLocation(address);
+                viewModel.setLatitude(latitude);
+                viewModel.setLongitude(longitude);
+              },
+            ),
 
             const SizedBox(height: 20),
             _buildSectionTitle("Détails & Notes"),

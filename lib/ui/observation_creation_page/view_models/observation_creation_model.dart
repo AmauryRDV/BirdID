@@ -27,6 +27,20 @@ class ObservationCreationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  double? _latitude;
+  double? get latitude => _latitude;
+  void setLatitude(double value) {
+    _latitude = value;
+    notifyListeners();
+  }
+
+  double? _longitude;
+  double? get longitude => _longitude;
+  void setLongitude(double value) {
+    _longitude = value;
+    notifyListeners();
+  }
+
   String _selectedSize = 'Moyen';
   String get selectedSize => _selectedSize;
   void setSelectedSize(String value) {
@@ -74,6 +88,7 @@ class ObservationCreationViewModel extends ChangeNotifier {
         _selectedTime.minute,
       );
 
+
       final companion = ObservationsCompanion(
         birdId: drift.Value(birdData['id']),
         userId: drift.Value(0),
@@ -84,6 +99,8 @@ class ObservationCreationViewModel extends ChangeNotifier {
         date: drift.Value(_selectedDate),
         hour: drift.Value(fullDateTime),
         coordinate: drift.Value(_location),
+        latitude: drift.Value(_latitude),
+        longitude: drift.Value(_longitude),
         size: drift.Value(_selectedSize),
         gender: drift.Value(_selectedGender),
       );
@@ -92,7 +109,7 @@ class ObservationCreationViewModel extends ChangeNotifier {
       _setLoading(false);
       return true;
     } catch (e) {
-      debugPrint("Erreur lors de la sauvegarde: $e");
+      debugPrint("Erreur lors de la sauvegarde de l'observation: $e");
       _setLoading(false);
       return false;
     }

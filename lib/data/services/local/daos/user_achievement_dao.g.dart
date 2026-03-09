@@ -8,4 +8,19 @@ mixin _$UserAchievementsDaoMixin on DatabaseAccessor<AppDatabase> {
   $AchievementsTable get achievements => attachedDatabase.achievements;
   $UserAchievementsTable get userAchievements =>
       attachedDatabase.userAchievements;
+  UserAchievementsDaoManager get managers => UserAchievementsDaoManager(this);
+}
+
+class UserAchievementsDaoManager {
+  final _$UserAchievementsDaoMixin _db;
+  UserAchievementsDaoManager(this._db);
+  $$UsersTableTableManager get users =>
+      $$UsersTableTableManager(_db.attachedDatabase, _db.users);
+  $$AchievementsTableTableManager get achievements =>
+      $$AchievementsTableTableManager(_db.attachedDatabase, _db.achievements);
+  $$UserAchievementsTableTableManager get userAchievements =>
+      $$UserAchievementsTableTableManager(
+        _db.attachedDatabase,
+        _db.userAchievements,
+      );
 }
