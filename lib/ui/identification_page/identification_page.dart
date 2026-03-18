@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:birdid/data/repositories/observation_repository.dart';
+import 'package:birdid/data/services/local/achievement_service.dart';
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/domain/models/bird.dart';
 import 'package:birdid/ui/observation_creation_page/observation_creation_page.dart';
@@ -129,7 +130,8 @@ class IdentificationPage extends StatelessWidget {
                             create: (BuildContext vmContext) {
                               final appDatabase = Provider.of<AppDatabase>(navigatorContext, listen: false);
                               final observationRepository = ObservationRepository(appDatabase);
-                              return ObservationCreationViewModel(observationRepository);
+                              final achievementService = AchievementService(appDatabase);
+                              return ObservationCreationViewModel(observationRepository, achievementService);
                             },
                             child: ObservationCreationPage(
                               imageFile: imageFile,

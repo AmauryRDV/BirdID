@@ -5,6 +5,7 @@ import 'package:birdid/ui/home_page.dart';
 import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
+import 'package:birdid/ui/achievement_page/view_models/achievements_view_model.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +50,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ScanViewModel()),
         ChangeNotifierProvider(create: (_) => NotebookViewModel(database)),
         ChangeNotifierProvider(create: (context) => MapViewModel(context.read<AppDatabase>())),
+        ChangeNotifierProvider(create: (context) => AchievementsViewModel(context.read<AppDatabase>())),
         Provider<AppDatabase>(create: (context) => database),
         Provider<BirdRepository>(create: (context) => BirdRepository(database)),
       ],

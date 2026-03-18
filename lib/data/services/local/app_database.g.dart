@@ -1890,15 +1890,15 @@ class $AchievementsTable extends Achievements
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
-  late final GeneratedColumn<String> type = GeneratedColumn<String>(
-    'type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<AchievementType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AchievementType>($AchievementsTable.$convertertype);
   static const VerificationMeta _targetMeta = const VerificationMeta('target');
   @override
   late final GeneratedColumn<int> target = GeneratedColumn<int>(
@@ -1962,14 +1962,6 @@ class $AchievementsTable extends Achievements
     } else if (isInserting) {
       context.missing(_descriptionMeta);
     }
-    if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_typeMeta);
-    }
     if (data.containsKey('target')) {
       context.handle(
         _targetMeta,
@@ -2010,10 +2002,12 @@ class $AchievementsTable extends Achievements
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
+      type: $AchievementsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
       target: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}target'],
@@ -2029,13 +2023,16 @@ class $AchievementsTable extends Achievements
   $AchievementsTable createAlias(String alias) {
     return $AchievementsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<AchievementType, String, String> $convertertype =
+      const EnumNameConverter<AchievementType>(AchievementType.values);
 }
 
 class Achievement extends DataClass implements Insertable<Achievement> {
   final int id;
   final String name;
   final String description;
-  final String type;
+  final AchievementType type;
   final int target;
   final int rewardPoints;
   const Achievement({
@@ -2052,7 +2049,11 @@ class Achievement extends DataClass implements Insertable<Achievement> {
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['description'] = Variable<String>(description);
-    map['type'] = Variable<String>(type);
+    {
+      map['type'] = Variable<String>(
+        $AchievementsTable.$convertertype.toSql(type),
+      );
+    }
     map['target'] = Variable<int>(target);
     map['reward_points'] = Variable<int>(rewardPoints);
     return map;
@@ -2078,7 +2079,9 @@ class Achievement extends DataClass implements Insertable<Achievement> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String>(json['description']),
-      type: serializer.fromJson<String>(json['type']),
+      type: $AchievementsTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
       target: serializer.fromJson<int>(json['target']),
       rewardPoints: serializer.fromJson<int>(json['rewardPoints']),
     );
@@ -2090,7 +2093,9 @@ class Achievement extends DataClass implements Insertable<Achievement> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String>(description),
-      'type': serializer.toJson<String>(type),
+      'type': serializer.toJson<String>(
+        $AchievementsTable.$convertertype.toJson(type),
+      ),
       'target': serializer.toJson<int>(target),
       'rewardPoints': serializer.toJson<int>(rewardPoints),
     };
@@ -2100,7 +2105,7 @@ class Achievement extends DataClass implements Insertable<Achievement> {
     int? id,
     String? name,
     String? description,
-    String? type,
+    AchievementType? type,
     int? target,
     int? rewardPoints,
   }) => Achievement(
@@ -2158,7 +2163,7 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
   final Value<int> id;
   final Value<String> name;
   final Value<String> description;
-  final Value<String> type;
+  final Value<AchievementType> type;
   final Value<int> target;
   final Value<int> rewardPoints;
   const AchievementsCompanion({
@@ -2173,7 +2178,7 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
     this.id = const Value.absent(),
     required String name,
     required String description,
-    required String type,
+    required AchievementType type,
     required int target,
     required int rewardPoints,
   }) : name = Value(name),
@@ -2203,7 +2208,7 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
     Value<int>? id,
     Value<String>? name,
     Value<String>? description,
-    Value<String>? type,
+    Value<AchievementType>? type,
     Value<int>? target,
     Value<int>? rewardPoints,
   }) {
@@ -2230,7 +2235,9 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
       map['description'] = Variable<String>(description.value);
     }
     if (type.present) {
-      map['type'] = Variable<String>(type.value);
+      map['type'] = Variable<String>(
+        $AchievementsTable.$convertertype.toSql(type.value),
+      );
     }
     if (target.present) {
       map['target'] = Variable<int>(target.value);
@@ -2300,6 +2307,18 @@ class $UserAchievementsTable extends UserAchievements
       'REFERENCES achievements (id)',
     ),
   );
+  static const VerificationMeta _currentProgressMeta = const VerificationMeta(
+    'currentProgress',
+  );
+  @override
+  late final GeneratedColumn<int> currentProgress = GeneratedColumn<int>(
+    'current_progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _unlockedMeta = const VerificationMeta(
     'unlocked',
   );
@@ -2331,6 +2350,7 @@ class $UserAchievementsTable extends UserAchievements
     id,
     userId,
     achievementId,
+    currentProgress,
     unlocked,
     unlockDate,
   ];
@@ -2367,6 +2387,15 @@ class $UserAchievementsTable extends UserAchievements
       );
     } else if (isInserting) {
       context.missing(_achievementIdMeta);
+    }
+    if (data.containsKey('current_progress')) {
+      context.handle(
+        _currentProgressMeta,
+        currentProgress.isAcceptableOrUnknown(
+          data['current_progress']!,
+          _currentProgressMeta,
+        ),
+      );
     }
     if (data.containsKey('unlocked')) {
       context.handle(
@@ -2405,6 +2434,10 @@ class $UserAchievementsTable extends UserAchievements
         DriftSqlType.int,
         data['${effectivePrefix}achievement_id'],
       )!,
+      currentProgress: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_progress'],
+      )!,
       unlocked: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}unlocked'],
@@ -2426,12 +2459,14 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
   final int id;
   final int userId;
   final int achievementId;
+  final int currentProgress;
   final bool unlocked;
   final DateTime? unlockDate;
   const UserAchievement({
     required this.id,
     required this.userId,
     required this.achievementId,
+    required this.currentProgress,
     required this.unlocked,
     this.unlockDate,
   });
@@ -2441,6 +2476,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
     map['id'] = Variable<int>(id);
     map['user_id'] = Variable<int>(userId);
     map['achievement_id'] = Variable<int>(achievementId);
+    map['current_progress'] = Variable<int>(currentProgress);
     map['unlocked'] = Variable<bool>(unlocked);
     if (!nullToAbsent || unlockDate != null) {
       map['unlock_date'] = Variable<DateTime>(unlockDate);
@@ -2453,6 +2489,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
       id: Value(id),
       userId: Value(userId),
       achievementId: Value(achievementId),
+      currentProgress: Value(currentProgress),
       unlocked: Value(unlocked),
       unlockDate: unlockDate == null && nullToAbsent
           ? const Value.absent()
@@ -2469,6 +2506,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
       id: serializer.fromJson<int>(json['id']),
       userId: serializer.fromJson<int>(json['userId']),
       achievementId: serializer.fromJson<int>(json['achievementId']),
+      currentProgress: serializer.fromJson<int>(json['currentProgress']),
       unlocked: serializer.fromJson<bool>(json['unlocked']),
       unlockDate: serializer.fromJson<DateTime?>(json['unlockDate']),
     );
@@ -2480,6 +2518,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
       'id': serializer.toJson<int>(id),
       'userId': serializer.toJson<int>(userId),
       'achievementId': serializer.toJson<int>(achievementId),
+      'currentProgress': serializer.toJson<int>(currentProgress),
       'unlocked': serializer.toJson<bool>(unlocked),
       'unlockDate': serializer.toJson<DateTime?>(unlockDate),
     };
@@ -2489,12 +2528,14 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
     int? id,
     int? userId,
     int? achievementId,
+    int? currentProgress,
     bool? unlocked,
     Value<DateTime?> unlockDate = const Value.absent(),
   }) => UserAchievement(
     id: id ?? this.id,
     userId: userId ?? this.userId,
     achievementId: achievementId ?? this.achievementId,
+    currentProgress: currentProgress ?? this.currentProgress,
     unlocked: unlocked ?? this.unlocked,
     unlockDate: unlockDate.present ? unlockDate.value : this.unlockDate,
   );
@@ -2505,6 +2546,9 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
       achievementId: data.achievementId.present
           ? data.achievementId.value
           : this.achievementId,
+      currentProgress: data.currentProgress.present
+          ? data.currentProgress.value
+          : this.currentProgress,
       unlocked: data.unlocked.present ? data.unlocked.value : this.unlocked,
       unlockDate: data.unlockDate.present
           ? data.unlockDate.value
@@ -2518,6 +2562,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('achievementId: $achievementId, ')
+          ..write('currentProgress: $currentProgress, ')
           ..write('unlocked: $unlocked, ')
           ..write('unlockDate: $unlockDate')
           ..write(')'))
@@ -2525,8 +2570,14 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, userId, achievementId, unlocked, unlockDate);
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    achievementId,
+    currentProgress,
+    unlocked,
+    unlockDate,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2534,6 +2585,7 @@ class UserAchievement extends DataClass implements Insertable<UserAchievement> {
           other.id == this.id &&
           other.userId == this.userId &&
           other.achievementId == this.achievementId &&
+          other.currentProgress == this.currentProgress &&
           other.unlocked == this.unlocked &&
           other.unlockDate == this.unlockDate);
 }
@@ -2542,12 +2594,14 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
   final Value<int> id;
   final Value<int> userId;
   final Value<int> achievementId;
+  final Value<int> currentProgress;
   final Value<bool> unlocked;
   final Value<DateTime?> unlockDate;
   const UserAchievementsCompanion({
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.achievementId = const Value.absent(),
+    this.currentProgress = const Value.absent(),
     this.unlocked = const Value.absent(),
     this.unlockDate = const Value.absent(),
   });
@@ -2555,6 +2609,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
     this.id = const Value.absent(),
     required int userId,
     required int achievementId,
+    this.currentProgress = const Value.absent(),
     this.unlocked = const Value.absent(),
     this.unlockDate = const Value.absent(),
   }) : userId = Value(userId),
@@ -2563,6 +2618,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
     Expression<int>? id,
     Expression<int>? userId,
     Expression<int>? achievementId,
+    Expression<int>? currentProgress,
     Expression<bool>? unlocked,
     Expression<DateTime>? unlockDate,
   }) {
@@ -2570,6 +2626,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (achievementId != null) 'achievement_id': achievementId,
+      if (currentProgress != null) 'current_progress': currentProgress,
       if (unlocked != null) 'unlocked': unlocked,
       if (unlockDate != null) 'unlock_date': unlockDate,
     });
@@ -2579,6 +2636,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
     Value<int>? id,
     Value<int>? userId,
     Value<int>? achievementId,
+    Value<int>? currentProgress,
     Value<bool>? unlocked,
     Value<DateTime?>? unlockDate,
   }) {
@@ -2586,6 +2644,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
       id: id ?? this.id,
       userId: userId ?? this.userId,
       achievementId: achievementId ?? this.achievementId,
+      currentProgress: currentProgress ?? this.currentProgress,
       unlocked: unlocked ?? this.unlocked,
       unlockDate: unlockDate ?? this.unlockDate,
     );
@@ -2603,6 +2662,9 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
     if (achievementId.present) {
       map['achievement_id'] = Variable<int>(achievementId.value);
     }
+    if (currentProgress.present) {
+      map['current_progress'] = Variable<int>(currentProgress.value);
+    }
     if (unlocked.present) {
       map['unlocked'] = Variable<bool>(unlocked.value);
     }
@@ -2618,6 +2680,7 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('achievementId: $achievementId, ')
+          ..write('currentProgress: $currentProgress, ')
           ..write('unlocked: $unlocked, ')
           ..write('unlockDate: $unlockDate')
           ..write(')'))
@@ -4058,7 +4121,7 @@ typedef $$AchievementsTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       required String description,
-      required String type,
+      required AchievementType type,
       required int target,
       required int rewardPoints,
     });
@@ -4067,7 +4130,7 @@ typedef $$AchievementsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> name,
       Value<String> description,
-      Value<String> type,
+      Value<AchievementType> type,
       Value<int> target,
       Value<int> rewardPoints,
     });
@@ -4124,9 +4187,10 @@ class $$AchievementsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get type => $composableBuilder(
+  ColumnWithTypeConverterFilters<AchievementType, AchievementType, String>
+  get type => $composableBuilder(
     column: $table.type,
-    builder: (column) => ColumnFilters(column),
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<int> get target => $composableBuilder(
@@ -4225,7 +4289,7 @@ class $$AchievementsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get type =>
+  GeneratedColumnWithTypeConverter<AchievementType, String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
   GeneratedColumn<int> get target =>
@@ -4293,7 +4357,7 @@ class $$AchievementsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> description = const Value.absent(),
-                Value<String> type = const Value.absent(),
+                Value<AchievementType> type = const Value.absent(),
                 Value<int> target = const Value.absent(),
                 Value<int> rewardPoints = const Value.absent(),
               }) => AchievementsCompanion(
@@ -4309,7 +4373,7 @@ class $$AchievementsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 required String description,
-                required String type,
+                required AchievementType type,
                 required int target,
                 required int rewardPoints,
               }) => AchievementsCompanion.insert(
@@ -4385,6 +4449,7 @@ typedef $$UserAchievementsTableCreateCompanionBuilder =
       Value<int> id,
       required int userId,
       required int achievementId,
+      Value<int> currentProgress,
       Value<bool> unlocked,
       Value<DateTime?> unlockDate,
     });
@@ -4393,6 +4458,7 @@ typedef $$UserAchievementsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> userId,
       Value<int> achievementId,
+      Value<int> currentProgress,
       Value<bool> unlocked,
       Value<DateTime?> unlockDate,
     });
@@ -4458,6 +4524,11 @@ class $$UserAchievementsTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentProgress => $composableBuilder(
+    column: $table.currentProgress,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4532,6 +4603,11 @@ class $$UserAchievementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get currentProgress => $composableBuilder(
+    column: $table.currentProgress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get unlocked => $composableBuilder(
     column: $table.unlocked,
     builder: (column) => ColumnOrderings(column),
@@ -4600,6 +4676,11 @@ class $$UserAchievementsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get currentProgress => $composableBuilder(
+    column: $table.currentProgress,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get unlocked =>
       $composableBuilder(column: $table.unlocked, builder: (column) => column);
@@ -4689,12 +4770,14 @@ class $$UserAchievementsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> userId = const Value.absent(),
                 Value<int> achievementId = const Value.absent(),
+                Value<int> currentProgress = const Value.absent(),
                 Value<bool> unlocked = const Value.absent(),
                 Value<DateTime?> unlockDate = const Value.absent(),
               }) => UserAchievementsCompanion(
                 id: id,
                 userId: userId,
                 achievementId: achievementId,
+                currentProgress: currentProgress,
                 unlocked: unlocked,
                 unlockDate: unlockDate,
               ),
@@ -4703,12 +4786,14 @@ class $$UserAchievementsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int userId,
                 required int achievementId,
+                Value<int> currentProgress = const Value.absent(),
                 Value<bool> unlocked = const Value.absent(),
                 Value<DateTime?> unlockDate = const Value.absent(),
               }) => UserAchievementsCompanion.insert(
                 id: id,
                 userId: userId,
                 achievementId: achievementId,
+                currentProgress: currentProgress,
                 unlocked: unlocked,
                 unlockDate: unlockDate,
               ),

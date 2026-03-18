@@ -2,56 +2,51 @@ import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/user_achievement_table.dart';
 import '../tables/achievement_table.dart';
-import '../tables/user_table.dart';
 
 part 'user_achievement_dao.g.dart';
 
-@DriftAccessor(tables: [UserAchievements, Achievements, Users])
+class UserAchievementWithDefinition {
+  final UserAchievement userAchievement;
+  final Achievement achievement;
+
+  UserAchievementWithDefinition(this.userAchievement, this.achievement);
+}
+
+@DriftAccessor(tables: [UserAchievements, Achievements])
 class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
     with _$UserAchievementsDaoMixin {
   UserAchievementsDao(super.db);
 
+  Future<int> insertUserAchievement(UserAchievementsCompanion entity) =>
+      into(userAchievements).insert(entity, mode: InsertMode.insertOrIgnore);
 
-  Future<void> unlock(int userId, int achievementId) async {
-    await into(userAchievements).insert(
-      UserAchievementsCompanion.insert(
-        userId: userId,
-        achievementId: achievementId,
-        unlocked: const Value(true),
-        unlockDate: Value(DateTime.now()),
+  Future<UserAchievement?> getUserAchievement(int userId, int achId) =>
+      (select(userAchievements)..where((t) => t.userId.equals(userId) & t.achievementId.equals(achId)))
+          .getSingleOrNull();
+
+  /// Récupère tous les succès d'un utilisateur avec les détails du succès (Nom, Cible, Type)
+  Future<List<UserAchievementWithDefinition>> getUserAchievementsWithDefinitions(int userId) async {
+    final query = select(userAchievements).join([
+      innerJoin(achievements, achievements.id.equalsExp(userAchievements.achievementId)),
+    ])..where(userAchievements.userId.equals(userId));
+
+    final rows = await query.get();
+    return rows.map((row) {
+      return UserAchievementWithDefinition(
+        row.readTable(userAchievements),
+        row.readTable(achievements),
+      );
+    }).toList();
+  }
+
+  /// Met à jour la progression et vérifie si le succès doit être débloqué
+  Future<void> updateProgress(int id, int progress, bool isUnlocked) async {
+    await (update(userAchievements)..where((t) => t.id.equals(id))).write(
+      UserAchievementsCompanion(
+        currentProgress: Value(progress),
+        unlocked: Value(isUnlocked),
+        unlockDate: Value(isUnlocked ? DateTime.now() : null),
       ),
-      mode: InsertMode.insertOrIgnore,
     );
   }
-
-
-  Future<bool> isUnlocked(int userId, int achievementId) async {
-    final res = await (select(userAchievements)
-      ..where((ua) =>
-      ua.userId.equals(userId) &
-      ua.achievementId.equals(achievementId) &
-      ua.unlocked.equals(true)))
-        .getSingleOrNull();
-
-    return res != null;
-  }
-
-
-  Future<List<UserAchievement>> getUnlocked(int userId) =>
-      (select(userAchievements)
-        ..where((t) =>
-        t.userId.equals(userId) & t.unlocked.equals(true)))
-          .get();
-
-  Future<dynamic> insertUserAchievement(UserAchievementsCompanion userAchievementsCompanion) async {
-    return await into(userAchievements).insert(userAchievementsCompanion);
-  }
-
-  Future<dynamic> getUserAchievement(int userId, int achievementId) async {
-    return await (select(userAchievements)
-      ..where((t) =>
-      t.userId.equals(userId) & t.achievementId.equals(achievementId)))
-        .getSingleOrNull();
-  }
 }
-

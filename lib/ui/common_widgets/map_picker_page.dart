@@ -16,14 +16,14 @@ class MapPickerPage extends StatefulWidget {
 
 class _MapPickerPageState extends State<MapPickerPage> {
   late LatLng _pickedLocation;
-  String _address = "Selected Location";
+  String _address = "Lieu sélectionné";
   final MapController _mapController = MapController();
   final Set<Marker> _markers = {};
 
   @override
   void initState() {
     super.initState();
-    _pickedLocation = widget.initialLocation ?? const LatLng(37.422131, -122.084801);
+    _pickedLocation = widget.initialLocation ?? const LatLng(48.8566, 2.3522);
 
     _markers.add(
       Marker(
@@ -52,6 +52,7 @@ class _MapPickerPageState extends State<MapPickerPage> {
               onTap: (tapPosition, point) {
                 setState(() {
                   _pickedLocation = point;
+                  _address = "${point.latitude.toStringAsFixed(4)}, ${point.longitude.toStringAsFixed(4)}";
                   _markers.clear();
                   _markers.add(
                     Marker(
@@ -67,7 +68,7 @@ class _MapPickerPageState extends State<MapPickerPage> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.app',
+                userAgentPackageName: 'com.example.birdid',
               ),
               MarkerLayer(markers: _markers.toList()),
             ],
@@ -77,9 +78,10 @@ class _MapPickerPageState extends State<MapPickerPage> {
             left: 20,
             right: 20,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -93,21 +95,22 @@ class _MapPickerPageState extends State<MapPickerPage> {
                   child: Text(
                     _address,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () {
                     Navigator.of(context).pop({
                       'latitude': _pickedLocation.latitude,
                       'longitude': _pickedLocation.longitude,
+                      'address': _address,
                     });
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4A89BF),
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text(
                     "CONFIRMER LA SÉLECTION",

@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../../data/services/local/app_database.dart';
 import '../../../data/repositories/observation_repository.dart';
+import '../../../data/services/local/achievement_service.dart';
 
 class ObservationCreationViewModel extends ChangeNotifier {
   final ObservationRepository _repository;
+  final AchievementService _achievementService;
 
-  ObservationCreationViewModel(this._repository);
+  ObservationCreationViewModel(this._repository, this._achievementService);
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -29,14 +31,14 @@ class ObservationCreationViewModel extends ChangeNotifier {
 
   double? _latitude;
   double? get latitude => _latitude;
-  void setLatitude(double value) {
+  void setLatitude(double? value) {
     _latitude = value;
     notifyListeners();
   }
 
   double? _longitude;
   double? get longitude => _longitude;
-  void setLongitude(double value) {
+  void setLongitude(double? value) {
     _longitude = value;
     notifyListeners();
   }
@@ -74,6 +76,18 @@ class ObservationCreationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clear() {
+    _note = '';
+    _location = '';
+    _latitude = null;
+    _longitude = null;
+    _selectedSize = 'Moyen';
+    _selectedGender = 'Inconnu';
+    _selectedDate = DateTime.now();
+    _selectedTime = TimeOfDay.now();
+    notifyListeners();
+  }
+
   Future<bool> saveObservation({
     required Map<String, dynamic> birdData,
     required String imageFilePath,
@@ -87,7 +101,6 @@ class ObservationCreationViewModel extends ChangeNotifier {
         _selectedTime.hour,
         _selectedTime.minute,
       );
-
 
       final companion = ObservationsCompanion(
         birdId: drift.Value(birdData['id']),
@@ -106,6 +119,10 @@ class ObservationCreationViewModel extends ChangeNotifier {
       );
 
       await _repository.insertObservation(companion);
+      
+      // Mise à jour des succès après une création réussie
+      await _achievementService.updateAchievements(0);
+
       _setLoading(false);
       return true;
     } catch (e) {

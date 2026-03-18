@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../domain/models/achievement_type.dart';
 import 'tables/user_table.dart';
 import 'tables/bird_table.dart';
 import 'tables/observation_table.dart';
@@ -17,8 +18,6 @@ import 'daos/achievements_dao.dart';
 import 'daos/user_achievement_dao.dart';
 
 part 'app_database.g.dart';
-
-
 
 @DriftDatabase(
   tables: [
@@ -39,15 +38,18 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
-  //Constructeur pour test unitaire sur la base de donnée
   AppDatabase.forTesting(QueryExecutor connection) : super(connection);
-
 
   @override
   int get schemaVersion => 1;
 
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
-
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {

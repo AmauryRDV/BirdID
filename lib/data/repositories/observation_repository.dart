@@ -9,4 +9,12 @@ class ObservationRepository {
   Future<void> insertObservation(ObservationsCompanion companion) {
     return _appDatabase.observationsDao.insertObservation(companion);
   }
+
+  Future<void> updateObservation(ObservationsCompanion companion) {
+    return (_appDatabase.update(_appDatabase.observations)..where((t) => t.id.equals(companion.id.value))).write(companion);
+  }
+
+  Future<void> deleteObservation(int id) {
+    return _appDatabase.observationsDao.deleteObservation(id);
+  }
 }

@@ -1,8 +1,10 @@
+import 'achievement_type.dart';
+
 class Achievement {
   final int id;
   final String name;
   final String description;
-  final String type;
+  final AchievementType type;
   final int target;
   final int rewardPoints;
 

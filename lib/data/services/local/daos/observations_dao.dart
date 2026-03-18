@@ -53,6 +53,27 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
     return result.length;
   }
 
+  Future<int> countByRarity(int userId, String rarity) async {
+    final query = selectOnly(observations).join([
+      innerJoin(birds, birds.id.equalsExp(observations.birdId)),
+    ])
+      ..addColumns([observations.id.count()])
+      ..where(observations.userId.equals(userId) & birds.rarity.equals(rarity));
+
+    final result = await query.getSingle();
+    return result.read(observations.id.count()) ?? 0;
+  }
+
+  Future<int> countUniqueLocations(int userId) async {
+    final query = selectOnly(observations)
+      ..addColumns([observations.coordinate])
+      ..where(observations.userId.equals(userId))
+      ..groupBy([observations.coordinate]);
+
+    final result = await query.get();
+    return result.length;
+  }
+
   Future<int> deleteObservation(int id) =>
       (delete(observations)..where((t) => t.id.equals(id))).go();
 }
