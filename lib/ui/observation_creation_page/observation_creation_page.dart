@@ -1,7 +1,5 @@
 import 'dart:io';
-import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/ui/observation_creation_page/view_models/observation_creation_model.dart';
-import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -42,7 +40,6 @@ class ObservationCreationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<ObservationCreationViewModel>();
-    final fb.User? currentUser = fb.FirebaseAuth.instance.currentUser;
 
     final dateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(viewModel.selectedDate));
     final timeController = TextEditingController(text: viewModel.selectedTime.format(context));
@@ -129,9 +126,9 @@ class ObservationCreationPage extends StatelessWidget {
           icon: const Icon(Icons.close, color: Color(0xFF1F4362)),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          currentUser == null ? "Explorateur Anonyme" : "Ma Nouvelle Observation",
-          style: const TextStyle(color: Color(0xFF1F4362), fontSize: 16),
+        title: const Text(
+          "Ma Nouvelle Observation",
+          style: TextStyle(color: Color(0xFF1F4362), fontSize: 16),
         ),
       ),
       body: SingleChildScrollView(
@@ -147,11 +144,6 @@ class ObservationCreationPage extends StatelessWidget {
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF4A89BF)),
                   ),
                   const SizedBox(height: 5),
-                  if (currentUser == null)
-                    const Text(
-                      "(Mode Invité - Sauvegarde locale)",
-                      style: TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
                 ],
               ),
             ),
