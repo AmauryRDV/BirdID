@@ -1,4 +1,5 @@
 import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:birdid/ui/home_page.dart';
 import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
@@ -56,7 +57,14 @@ class MyApp extends StatelessWidget {
           visualDensity: VisualDensity.adaptivePlatformDensity,
           useMaterial3: true,
         ),
-        home: BottomNavBar(),
+        home: Consumer<AuthViewModel>(
+          builder: (context, auth, _) {
+            if (auth.status == AuthStatus.authenticated) {
+              return BottomNavBar();
+            }
+            return const AuthPage();
+          },
+        ),
       ),
     );
   }
