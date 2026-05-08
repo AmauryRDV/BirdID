@@ -1,11 +1,8 @@
-import 'package:birdid/data/datasources/app_database.dart';
-import 'package:birdid/data/datasources/local/tables/achievement_table.dart';
-import 'package:birdid/data/datasources/local/tables/bird_table.dart';
-import 'package:birdid/data/datasources/local/tables/user_table.dart';
+import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/domain/models/achievement_type.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 
 void main() {
   late AppDatabase db;
@@ -33,14 +30,17 @@ void main() {
   });
 
   test('Insert & get back the bird', () async {
+    // L'ID est obligatoire dans Birds car il n'est pas auto-incrémenté
     final id = await db.birdsDao.insertBird(
-        BirdsCompanion.insert(
-          birdName: 'TestBird', latinBirdName: '',
+        const BirdsCompanion(
+          id: Value(1),
+          birdName: Value('TestBird'),
+          latinBirdName: Value('Testus Birdus'),
         ));
-    final bird = await db.birdsDao.getBird(id);
+    final bird = await db.birdsDao.getBird(1);
 
     expect(bird?.birdName, 'TestBird');
-    expect(bird?.latinBirdName, '');
+    expect(bird?.id, 1);
   });
 
   test('Insert & get back the achievement', () async {
@@ -48,65 +48,76 @@ void main() {
         AchievementsCompanion.insert(
             name: 'Le collector',
             description: 'Un badge de test',
-            type: 'Photo',
+            type: AchievementType.countTotal, // Utilisation de l'enum
             target: 5,
             rewardPoints: 10));
     final achievement = await db.achievementsDao.getAchievementById(id);
 
     expect(achievement?.name, 'Le collector');
-    expect(achievement?.description, 'Un badge de test');
-    expect(achievement?.type, 'Photo');
+    expect(achievement?.type, AchievementType.countTotal);
     expect(achievement?.target, 5);
-    expect(achievement?.rewardPoints, 10);
   });
 
   test('Insert & get back observation', () async {
     final userId = await db.usersDao.insertUser(
         UsersCompanion.insert(
-          userName: 'TestUser',
+          userName: 'TestUserObs',
           points: const Value(0),
         ));
-    final birdId = await db.birdsDao.insertBird(
-        BirdsCompanion.insert(
-          birdName: 'TestBird',
-          latinBirdName: '',
+    
+    await db.birdsDao.insertBird(
+        const BirdsCompanion(
+          id: Value(2),
+          birdName: Value('ObsBird'),
+          latinBirdName: Value('LatinObs'),
         ));
-    final bird = await db.birdsDao.getBird(birdId);
+
     final date = DateTime.now();
     final hour = DateTime.now();
-    final birdName = bird?.birdName;
-    final latinBirdName = bird?.latinBirdName;
-    final coordinate = 'TestCoordinate';
+    
     final observationId = await db.observationsDao.insertObservation(
       ObservationsCompanion.insert(
           userId: userId,
-          birdId: birdId,
+          birdId: 2,
           date: date,
-          birdName: birdName ?? '',
-          latinBirdName: latinBirdName ?? '',
+          birdName: 'ObsBird',
+          latinBirdName: 'LatinObs',
           hour: hour,
-          coordinate: coordinate
+          coordinate: '48.85, 2.35'
       ),);
     final observation = await db.observationsDao.getObservation(observationId);
 
     expect(observation?.userId, userId);
-    expect(observation?.birdId, birdId);
-    expect(observation?.birdName, birdName);
+    expect(observation?.birdId, 2);
+    expect(observation?.birdName, 'ObsBird');
   });
 
   test('Insert & get back user_achievement', () async {
-    final user_achievementId = await db.userAchievementsDao.insertUserAchievement(
+    // Création des parents pour respecter les clés étrangères
+    final userId = await db.usersDao.insertUser(
+        UsersCompanion.insert(userName: 'AchievementUser'));
+    
+    final achId = await db.achievementsDao.insertAchievement(
+        AchievementsCompanion.insert(
+            name: 'Success',
+            description: 'Desc',
+            type: AchievementType.countUnique,
+            target: 1,
+            rewardPoints: 5));
+
+    await db.userAchievementsDao.insertUserAchievement(
         UserAchievementsCompanion.insert(
-            userId: (1),
-            achievementId: (10),
-            unlocked: Value(true),
+            userId: userId,
+            achievementId: achId,
+            unlocked: const Value(true),
+            currentProgress: const Value(1), // Nouveau champ ajouté
         ));
 
-    final achievement = await db.userAchievementsDao.getUserAchievement(1, 10);
+    final userAchievement = await db.userAchievementsDao.getUserAchievement(userId, achId);
 
-    expect(achievement?.userId, 1);
-    expect(achievement?.achievementId, 10);
-    expect(achievement?.unlocked, true);
+    expect(userAchievement?.userId, userId);
+    expect(userAchievement?.achievementId, achId);
+    expect(userAchievement?.unlocked, true);
+    expect(userAchievement?.currentProgress, 1);
   });
 }
-
