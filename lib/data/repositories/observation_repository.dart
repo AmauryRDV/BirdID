@@ -14,6 +14,11 @@ class ObservationRepository {
     return (_appDatabase.update(_appDatabase.observations)..where((t) => t.id.equals(companion.id.value))).write(companion);
   }
 
+  Future<List<Observation>> getObservationsByOrder(bool asc) {
+    return _appDatabase.observationsDao.getObservationsOrdered(ascending: asc);
+  }
+
+
   Future<void> deleteObservation(int id) {
     return _appDatabase.observationsDao.deleteObservation(id);
   }

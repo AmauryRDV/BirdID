@@ -14,6 +14,14 @@ class NotebookViewModel extends ChangeNotifier {
   bool _isEditing = false;
   bool get isEditing => _isEditing;
 
+  bool _isAscending = false;
+  bool get isAscending => _isAscending;
+
+  void toggleSortOrder() {
+    _isAscending = !_isAscending;
+    notifyListeners();
+  }
+
   void setEditing(bool value) {
     _isEditing = value;
     if (value && _selectedObservation != null) {
@@ -88,8 +96,15 @@ class NotebookViewModel extends ChangeNotifier {
   }
 
   Map<String, List<Observation>> _groupObservations(List<Observation> observations) {
+    List<Observation> sortedList = List.from(observations);
+    if (_isAscending) {
+      sortedList.sort((a, b) => a.date.compareTo(b.date));
+    } else {
+      sortedList.sort((a, b) => b.date.compareTo(a.date));
+    }
+
     Map<String, List<Observation>> grouped = {};
-    for (var obs in observations) {
+    for (var obs in sortedList) {
       String dateKey = DateFormat('dd/MM/yyyy').format(obs.date);
 
       if (grouped[dateKey] == null) {

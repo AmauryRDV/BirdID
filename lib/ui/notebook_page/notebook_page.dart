@@ -39,7 +39,7 @@ class NotebookPage extends StatelessWidget {
               slivers: [
                 _buildHeader(),
                 _buildDescription(),
-                _buildSortFilter(),
+                _buildSortFilter(viewModel),
 
                 for (var date in dates) ...[
                   _buildDateHeader(date),
@@ -52,7 +52,6 @@ class NotebookPage extends StatelessWidget {
           },
         ),
       ),
-      //A corriger
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
@@ -96,39 +95,38 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSortFilter() {
+  Widget _buildSortFilter(NotebookViewModel viewModel) {
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
+        child: InkWell(
+          onTap: () => viewModel.toggleSortOrder(),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(Icons.sort, color: AppColors.neutralDark, size: 20),
-                const SizedBox(width: 8),
-                Text("Plus récent au plus ancien", style: TextStyle(color: AppColors.neutralDark)),
+                Row(
+                  children: [
+                    const Icon(Icons.sort, color: AppColors.neutralDark, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      viewModel.isAscending 
+                          ? "Plus ancien au plus récent" 
+                          : "Plus récent au plus ancien",
+                      style: const TextStyle(color: AppColors.neutralDark),
+                    ),
+                  ],
+                ),
+                Icon(
+                  viewModel.isAscending ? Icons.arrow_upward : Icons.arrow_downward,
+                  size: 16,
+                  color: AppColors.neutralDark,
+                ),
               ],
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row( 
-                mainAxisSize: MainAxisSize.min, 
-                children: [
-                  const Icon(Icons.star, color: Colors.white, size: 18),
-                  const SizedBox(width: 6),
-                  Text(
-                    "Favoris",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                  ),
-                ], 
-              ), 
-            )
-          ],
+          ),
         ),
       ),
     );
