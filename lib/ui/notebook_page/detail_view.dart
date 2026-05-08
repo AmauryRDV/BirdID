@@ -9,6 +9,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../data/repositories/bird_repository.dart';
 import '../common_widgets/location_picker_field.dart';
+import 'package:birdid/core/app_colors.dart';
+
 
 class DetailView extends StatefulWidget {
   final Observation observation;
@@ -53,7 +55,7 @@ class _DetailViewState extends State<DetailView> {
                 await viewModel.deleteObservation(widget.observation.id);
                 if (mounted) Navigator.of(context).pop();
               },
-              child: const Text("SUPPRIMER", style: TextStyle(color: Colors.red)),
+              child: const Text("SUPPRIMER", style: TextStyle(color: AppColors.secondaryDark)),
             ),
           ],
         );
@@ -129,7 +131,7 @@ class _DetailViewState extends State<DetailView> {
                                       _locationController.text = currentObs.coordinate;
                                     }
                                   },
-                                  color: isEditing ? Colors.green : null,
+                                  color: isEditing ? AppColors.tertiary : null,
                                 ),
                               ],
                             )
@@ -149,17 +151,17 @@ class _DetailViewState extends State<DetailView> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(currentObs.birdName, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Color(0xFF0E2F22))),
-                                Text(currentObs.latinBirdName, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Colors.grey)),
+                                Text(currentObs.birdName, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.primaryDark)),
+                                Text(currentObs.latinBirdName, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: AppColors.neutralDark)),
                               ],
                             ),
                             Container(
                               padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(color: Colors.green[50], borderRadius: BorderRadius.circular(16)),
+                              decoration: BoxDecoration(color: AppColors.neutral, borderRadius: BorderRadius.circular(16)),
                               child: Column(
                                 children: [
-                                  Text('$points', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF40916C))),
-                                  const Text('POINTS', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Color(0xFF40916C))),
+                                  Text('$points', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.tertiary)),
+                                  const Text('POINTS', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: AppColors.tertiaryDark)),
                                 ],
                               ),
                             )
@@ -179,9 +181,9 @@ class _DetailViewState extends State<DetailView> {
                         const SizedBox(height: 32),
                         const Row(
                           children: [
-                            Icon(Icons.notes, color: Color(0xFF40916C), size: 18),
+                            Icon(Icons.notes, color: AppColors.tertiary, size: 18),
                             SizedBox(width: 8),
-                            Text("NOTES", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF0E2F22), letterSpacing: 1.2)),
+                            Text("NOTES", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.tertiaryDark, letterSpacing: 1.2)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -190,17 +192,17 @@ class _DetailViewState extends State<DetailView> {
                               controller: _noteController,
                               maxLines: 3,
                               decoration: InputDecoration(
-                                filled: true, fillColor: Colors.grey[100],
+                                filled: true, fillColor: AppColors.neutral,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                               ),
                             )
-                          : Text(currentObs.note ?? "Aucune note", style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                          : Text(currentObs.note ?? "Aucune note", style: const TextStyle(fontSize: 14, color: AppColors.neutralDark)),
                         const SizedBox(height: 32),
                         const Row(
                           children: [
-                            Icon(Icons.location_on, color: Color(0xFF40916C), size: 18),
+                            Icon(Icons.location_on, color: AppColors.tertiary, size: 18),
                             SizedBox(width: 8),
-                            Text("LIEU D'OBSERVATION", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF0E2F22), letterSpacing: 1.2)),
+                            Text("LIEU D'OBSERVATION", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.tertiaryDark, letterSpacing: 1.2)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -213,12 +215,12 @@ class _DetailViewState extends State<DetailView> {
                                 notebookViewModel.setEditLongitude(lng);
                               },
                             )
-                          : Text(currentObs.coordinate, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                          : Text(currentObs.coordinate, style: const TextStyle(fontSize: 14, color: AppColors.neutralDark)),
                         const SizedBox(height: 16),
                         Container(
                           height: 200,
                           width: double.infinity,
-                          decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(32)),
+                          decoration: BoxDecoration(color: AppColors.neutral, borderRadius: BorderRadius.circular(32)),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(32),
                             child: FlutterMap(
@@ -238,7 +240,7 @@ class _DetailViewState extends State<DetailView> {
                                       point: initialPos,
                                       width: 40,
                                       height: 40,
-                                      child: const Icon(Icons.location_on, color: Colors.red, size: 40),
+                                      child: const Icon(Icons.location_on, color: AppColors.secondaryDark, size: 40),
                                     ),
                                   ],
                                 ),
@@ -251,8 +253,8 @@ class _DetailViewState extends State<DetailView> {
                           Center(
                             child: TextButton.icon(
                               onPressed: () => _showDeleteDialog(context, notebookViewModel),
-                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
-                              label: const Text("SUPPRIMER L'OBSERVATION", style: TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                              icon: const Icon(Icons.delete_outline, color: AppColors.secondaryDark, size: 18),
+                              label: const Text("SUPPRIMER L'OBSERVATION", style: TextStyle(color: AppColors.secondaryDark, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
                             ),
                           ),
                         const SizedBox(height: 40),
@@ -271,7 +273,7 @@ class _DetailViewState extends State<DetailView> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: color?.withOpacity(0.8) ?? Colors.white24, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: color?.withOpacity(0.8) ?? AppColors.neutralDark, borderRadius: BorderRadius.circular(16)),
         child: Icon(icon, color: Colors.white, size: 24),
       ),
     );
@@ -286,7 +288,7 @@ class _DetailViewState extends State<DetailView> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, size: 16, color: const Color(0xFF40916C)),
+            child: Icon(icon, size: 16, color: AppColors.tertiaryDark),
           ),
           const SizedBox(width: 12),
           Column(
@@ -311,7 +313,7 @@ class _DetailViewState extends State<DetailView> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, size: 16, color: const Color(0xFF40916C)),
+            child: Icon(icon, size: 16, color: AppColors.tertiary),
           ),
           const SizedBox(width: 12),
           Expanded(

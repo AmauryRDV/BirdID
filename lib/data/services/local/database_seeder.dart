@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:drift/drift.dart';
 import 'package:birdid/data/services/local/app_database.dart';
-import 'achievements_list.dart';
+import '../../../domain/achievements_list.dart';
 
 class DatabaseSeeder {
   final AppDatabase database;

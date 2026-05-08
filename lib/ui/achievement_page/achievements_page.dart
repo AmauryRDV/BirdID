@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'view_models/achievements_view_model.dart';
 import 'package:birdid/data/services/local/daos/user_achievement_dao.dart';
+import 'package:birdid/core/app_colors.dart'; // Import de AppColors
 
 class AchievementsPage extends StatefulWidget {
   const AchievementsPage({super.key});
@@ -22,11 +23,11 @@ class _AchievementsPageState extends State<AchievementsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F0),
+      backgroundColor: AppColors.neutral, // Utilisation de votre palette
       appBar: AppBar(
         title: const Text(
           "MES SUCCÈS",
-          style: TextStyle(color: Color(0xFF1F4362), fontWeight: FontWeight.bold, letterSpacing: 1.2),
+          style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold, letterSpacing: 1.2), // Utilisation de votre palette
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -35,12 +36,12 @@ class _AchievementsPageState extends State<AchievementsPage> {
       body: Consumer<AchievementsViewModel>(
         builder: (context, viewModel, child) {
           if (viewModel.isLoading) {
-            return const Center(child: CircularProgressIndicator(color: Color(0xFF4A89BF)));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary)); // Utilisation de votre palette
           }
 
           if (viewModel.achievements.isEmpty) {
-            return const Center(
-              child: Text("Aucun succès disponible pour le moment.", style: TextStyle(color: Colors.grey)),
+            return Center(
+              child: Text("Aucun succès disponible pour le moment.", style: TextStyle(color: AppColors.neutralDark)), // Utilisation de votre palette
             );
           }
 
@@ -64,6 +65,17 @@ class _AchievementCard extends StatelessWidget {
 
   const _AchievementCard({required this.item});
 
+  // Fonction pour déterminer la couleur de la barre de progression
+  Color _getProgressColor(double percent) {
+    if (percent <= 0.20) {
+      return AppColors.neutralDark; // Gris
+    } else if (percent <= 0.70) {
+      return AppColors.secondary; // Orange
+    } else {
+      return AppColors.primary; // Bleu
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final userAch = item.userAchievement;
@@ -72,6 +84,9 @@ class _AchievementCard extends StatelessWidget {
     final target = def.target;
     final percent = (progress / target).clamp(0.0, 1.0);
     final isUnlocked = userAch.unlocked;
+
+    // Déterminer la couleur de la barre de progression basée sur le pourcentage
+    final progressBarColor = _getProgressColor(percent);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -93,12 +108,12 @@ class _AchievementCard extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: isUnlocked ? const Color(0xFFFFD700).withOpacity(0.2) : Colors.grey[100],
+              color: isUnlocked ? AppColors.tertiaryLight.withOpacity(0.2) : AppColors.neutral, // Utilisation de votre palette
               shape: BoxShape.circle,
             ),
             child: Icon(
               isUnlocked ? Icons.emoji_events : Icons.lock_outline,
-              color: isUnlocked ? const Color(0xFFDAA520) : Colors.grey,
+              color: isUnlocked ? AppColors.tertiaryDark : AppColors.neutralDark, // Utilisation de votre palette
               size: 30,
             ),
           ),
@@ -116,26 +131,26 @@ class _AchievementCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isUnlocked ? const Color(0xFF1F4362) : Colors.grey,
+                        color: isUnlocked ? AppColors.primaryDark : AppColors.neutralDark, // Utilisation de votre palette
                       ),
                     ),
                     if (isUnlocked)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: AppColors.tertiaryLight.withOpacity(0.2), // Utilisation de votre palette
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Text(
+                        child: Text(
                           "GAGNÉ",
-                          style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: AppColors.tertiaryDark, fontSize: 10, fontWeight: FontWeight.bold), // Utilisation de votre palette
                         ),
                       ),
                   ],
                 ),
                 Text(
                   def.description,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  style: TextStyle(fontSize: 12, color: AppColors.neutralDark), // Utilisation de votre palette
                 ),
                 const SizedBox(height: 12),
                 // Barre de progression
@@ -145,7 +160,7 @@ class _AchievementCard extends StatelessWidget {
                       height: 8,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
+                        color: AppColors.neutral.withOpacity(0.8), // Couleur de fond de la barre plus neutre
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -154,7 +169,7 @@ class _AchievementCard extends StatelessWidget {
                       child: Container(
                         height: 8,
                         decoration: BoxDecoration(
-                          color: isUnlocked ? Colors.green : const Color(0xFF4A89BF),
+                          color: progressBarColor, // Couleur dynamique selon le pourcentage
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -165,8 +180,8 @@ class _AchievementCard extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: Text(
-                    "$progress / $target",
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isUnlocked ? Colors.green : const Color(0xFF4A89BF)),
+                    "${(percent * 100).toInt()}%", // Affichage du pourcentage
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: progressBarColor), // Couleur dynamique du texte
                   ),
                 ),
               ],

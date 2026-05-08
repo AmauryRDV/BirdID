@@ -1,5 +1,5 @@
-import '../../../domain/models/achievement.dart';
-import '../../../domain/models/achievement_type.dart';
+import 'models/achievement.dart';
+import 'models/achievement_type.dart';
 
 final List<Achievement> initialAchievements = [
 
