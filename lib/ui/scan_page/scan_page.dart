@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
+
 class ScanPage extends StatelessWidget {
   const ScanPage({super.key});
 
@@ -18,16 +20,16 @@ class ScanPage extends StatelessWidget {
                 leading: const Icon(Icons.photo_library),
                 title: const Text('Galerie'),
                 onTap: () {
-                  Navigator.of(context).pop();
                   viewModel.pickAndScanImage(context, ImageSource.gallery);
+                  Navigator.of(context).pop();
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera),
-                title: const Text('Appareil photo'),
+                leading: const Icon(Icons.add_to_drive_outlined),
+                title: const Text('Google drive'),
                 onTap: () {
-                  Navigator.of(context).pop();
-                  viewModel.pickAndScanImage(context, ImageSource.camera);
+                  //Navigator.of(context).pop();
+                  //viewModel.pickAndScanImage(context, ImageSource.camera);
                 },
               ),
             ],
@@ -107,18 +109,19 @@ class ScanPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   iconButton(
-                    icon: Icons.camera_alt,
-                    label: "Photo",
-                    color: Colors.pink,
+                      icon: Icons.camera_alt,
+                      label: "Photo",
+                      color: AppColors.tertiary,
+                      onPressed: () {
+                        viewModel.pickAndScanImage(context, ImageSource.camera);
+                      }
+                  ),
+                  iconButton(
+                    icon: Icons.photo_library,
+                    label: "Galerie",
+                    color: AppColors.secondary,
                     onPressed: () => _showPicker(context, viewModel),
                   ),
-                  //iconButton(
-                  //  icon: Icons.mic,
-                  //  label: "Audio",
-                  //  color: Colors.green,
-                  //  onPressed: () {
-                  //  },
-                  //),
                 ],
               ),
             ),

@@ -48,16 +48,24 @@ class ScanViewModel extends ChangeNotifier {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: source);
 
-    if (pickedFile != null) {
-      File imageFile = File(pickedFile.path);
-      _showLoading(context);
-      
+
+    if (pickedFile == null) {
+      return;
+    }
+
+    File imageFile = File(pickedFile.path);
+    _showLoading(context);
+
+    try {
       final results = await _runInference(imageFile);
-      
-      if (context.mounted) Navigator.of(context).pop();
+
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
 
       if (results != null && results.isNotEmpty) {
         if (context.mounted) {
+
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => IdentificationPage(
@@ -67,6 +75,20 @@ class ScanViewModel extends ChangeNotifier {
             ),
           );
         }
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not identify the bird. Please try again.')),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("Error during pickAndScanImage: $e");
+      if (context.mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An error occurred. Please try again.')),
+        );
       }
     }
   }
