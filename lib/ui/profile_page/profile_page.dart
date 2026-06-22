@@ -2,245 +2,279 @@ import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
   @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  String _currentProfileImage = 'assets/images/profils/profil_1.png';
+
+  // Liste des chemins des photos de profil disponibles
+  final List<String> _availableProfileImages = [
+    'assets/images/profils/profil_1.png',
+    'assets/images/profils/profil_2.png',
+    'assets/images/profils/profil_3.png',
+    'assets/images/profils/profil_4.png',
+  ];
+
+  Future<void> _changeProfilePicture() async {
+    await showDialog( 
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Choisir une nouvelle photo de profil'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                for (var imagePath in _availableProfileImages) 
+                  ListTile(
+                    leading: Image.asset(imagePath, width: 50, height: 50, fit: BoxFit.cover),
+                    title: Text('Photo ${imagePath.split('/').last.split('.').first.replaceAll('profil_', '')}'),
+                    onTap: () {
+                      setState(() {
+                        _currentProfileImage = imagePath;
+                      });
+                      Navigator.of(context).pop(); // Fermer le dialogue
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    const String userName = "Marc-Antoine";
+    const String userTitle = "Gardien des Cieux";
+    const int speciesCount = 50;
+    const int points = 1250;
+    const int rareCount = 12;
+
     return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Profil', style: TextStyle(color: Colors.white)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings, color: Colors.white),
+            onPressed: () {
+              // TODO: Implement settings action
+            },
+          ),
+        ],
+        backgroundColor: Colors.blue.shade900,
+      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  height: 200,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/profile_background_1.jpg'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: IconButton(
-                    icon: const Icon(Icons.settings, color: Colors.white, size: 30),
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext dialogContext) {
-                          return AlertDialog(
-                            title: const Text('Paramètres'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ListTile(
-                                  leading: const Icon(Icons.logout),
-                                  title: const Text('Se déconnecter'),
-                                  onTap: () {
-                                    Provider.of<AuthViewModel>(context, listen: false).signOut();
-                                  },
-                                ),
-                              ],
+            Container(
+              padding: const EdgeInsets.all(20.0),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade900,
+              ),
+              child: Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 70,
+                        backgroundImage: AssetImage(_currentProfileImage), // Utilise l'image sélectionnée
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: GestureDetector(
+                           onTap: _changeProfilePicture, // Appel de la fonction pour changer la photo
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.blue.shade900, width: 2),
                             ),
-                            actions: [
-                              TextButton(
-                                child: const Text('Fermer'),
-                                onPressed: () {
-                                  Navigator.of(dialogContext).pop();
-                                },
-                              )
-                            ],
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  top: 120,
-                  child: Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      border: Border.all(color: Colors.white, width: 4),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                          offset: const Offset(0, 3),
+                            child: const Icon(
+                              Icons.edit, // Icône pour éditer
+                              color: Colors.blue,
+                              size: 28,
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.person, size: 80, color: Colors.grey),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 80),
-            const Text(
-              "Nom d'utilisateur",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.blueAccent),
-                ),
-                child: const Text(
-                  "Aucune note",
-                  style: TextStyle(fontSize: 16, color: Colors.black54),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              '0 Suivies / 0 Followers',
-              style: TextStyle(fontSize: 16, color: Colors.black54),
-            ),
-            const SizedBox(height: 30),
-            const Text(
-              'Badges / Succès',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                4,
-                    (index) => Container(
-                  width: 60,
-                  height: 60,
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        spreadRadius: 1,
-                        blurRadius: 3,
-                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 30),
-            const Text(
-              'Mes photos préférées',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.blue[900],
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                  const SizedBox(height: 15),
+                  Text(
+                    userName,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 55,
-                          decoration: BoxDecoration(
-                            color: Colors.blue[900],
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          height: 55,
-                          decoration: BoxDecoration(
-                            color: Colors.cyan,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Center(
-                            child: Text(
-                              '+3 Photos',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 8),
+                  Text(
+                    userTitle,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.blue.shade100,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-            const Text(
-              'Ma collection',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
-            ElevatedButton(
-              onPressed: () {
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0077B6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-              ),
-              child: const Text(
-                'Nombres d\'oiseaux / total',
-                style: TextStyle(fontSize: 16, color: Colors.white),
-              ),
-            ),
-            const SizedBox(height: 40),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      'Politique de confidentialité',
-                      style: TextStyle(color: Colors.black54),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      'Conditions d\'utilisations',
-                      style: TextStyle(color: Colors.black54),
-                    ),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildStatBox(context, '$speciesCount', 'Espèces'),
+                      _buildStatBox(context, '$points', 'pts', isCentral: true),
+                      _buildStatBox(context, '$rareCount', 'Rares'),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
+
+            // Menu Items
+            _buildMenuItem(
+              icon: Icons.person_outline,
+              title: 'Mon Compte',
+              onTap: () {  },
+            ),
+            _buildMenuItem(
+              icon: Icons.info_outline,
+              title: 'À propos',
+              onTap: () { },
+            ),
+
+            const SizedBox(height: 30),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange.shade700,
+                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  elevation: 5,
+                ),
+                onPressed: () {
+                  Provider.of<AuthViewModel>(context, listen: false).signOut();
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.logout, color: Colors.white),
+                    const SizedBox(width: 8),
+                    const Text('Se déconnecter', style: TextStyle(color: Colors.white)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
           ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildStatBox(BuildContext context, String count, String label, {bool isCentral = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isCentral ? Colors.blue.shade900 : Colors.grey.shade300,
+          width: isCentral ? 2 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 1,
+            blurRadius: 3,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      width: isCentral ? 120 : 100,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            count,
+            style: TextStyle(
+              fontSize: isCentral ? 28 : 22,
+              fontWeight: FontWeight.bold,
+              color: isCentral ? Colors.blue.shade900 : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: isCentral ? 14 : 12,
+              color: isCentral ? Colors.blue.shade700 : Colors.grey.shade600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 3,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: Colors.blue.shade700),
+                  const SizedBox(width: 15),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
+            ],
+          ),
         ),
       ),
     );
