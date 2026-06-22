@@ -10,7 +10,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  String _currentProfileImage = 'assets/images/profile_user.jpg'; // Image par défaut
+  String _currentProfileImage = 'assets/images/profils/profil_1.png';
 
   // Liste des chemins des photos de profil disponibles
   final List<String> _availableProfileImages = [
@@ -147,16 +147,6 @@ class _ProfilePageState extends State<ProfilePage> {
             _buildMenuItem(
               icon: Icons.person_outline,
               title: 'Mon Compte',
-              onTap: () {  },
-            ),
-            _buildMenuItem(
-              icon: Icons.notifications_none,
-              title: 'Notifications',
-              onTap: () {  },
-            ),
-            _buildMenuItem(
-              icon: Icons.search,
-              title: 'Préférences de recherche',
               onTap: () {  },
             ),
             _buildMenuItem(
