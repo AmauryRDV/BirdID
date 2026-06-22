@@ -1,5 +1,5 @@
-import 'package:birdid/presentation/views/home_page.dart';
-import 'package:birdid/presentation/views/scan_page.dart';
+import 'package:birdid/ui/home_page.dart';
+import 'package:birdid/ui/scan_page/scan_page.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +16,7 @@ void main() {
       expect(find.text('Page Profil'), findsNothing);
     });
 
-    testWidgets("devrait naviguer vers la page Profil lorsqu'on appuie sur l'icône de profil", (WidgetTester tester) async {
+    testWidgets("devrait naviguer vers la page Profil lorsqu'on appuie sur l'icône de profils", (WidgetTester tester) async {
       await tester.pumpWidget(MaterialApp(home: BottomNavBar()));
       final profileIcon = find.byIcon(Icons.person_outline);
       await tester.tap(profileIcon);
@@ -25,7 +25,7 @@ void main() {
       // La page d'accueil ne doit plus être visible.
       expect(find.text('Page Accueil'), findsNothing);
 
-      // La page de profil doit être affichée
+      // La page de profils doit être affichée
       expect(find.text('Page Profil'), findsOneWidget);
     });
 

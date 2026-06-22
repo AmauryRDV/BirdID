@@ -1,0 +1,12 @@
+[
+  { "id": 1, "french_name": "Mésange bleue", "scientific_name": "Cyanistes caeruleus", "english_name": "Eurasian Blue Tit", "habitat": "forest", "frequency": "common" },
+  { "id": 2, "french_name": "Mésange huppée", "scientific_name": "Lophophanes cristatus", "english_name": "Crested Tit", "habitat": "forest", "frequency": "common" },
+  { "id": 3, "french_name": "Mésange noire", "scientific_name": "Periparus ater", "english_name": "Coal Tit", "habitat": "forest", "frequency": "common" },
+  { "id": 4, "french_name": "Pouillot véloce", "scientific_name": "Phylloscopus collybita", "english_name": "Common Chiffchaff", "habitat": "forest", "frequency": "common" },
+  { "id": 5, "french_name": "Pouillot fitis", "scientific_name": "Phylloscopus trochilus", "english_name": "Willow Warbler", "habitat": "forest", "frequency": "common" },
+  { "id": 6, "french_name": "Mésange nonnette", "scientific_name": "Poecile palustris", "english_name": "Marsh Tit", "habitat": "forest", "frequency": "common" },
+  { "id": 7, "french_name": "Roitelet huppé", "scientific_name": "Regulus regulus", "english_name": "Goldcrest", "habitat": "forest", "frequency": "common" },
+  { "id": 8, "french_name": "Serin cini", "scientific_name": "Serinus serinus", "english_name": "European Serin", "habitat": "city", "frequency": "common" },
+  { "id": 9, "french_name": "Tarin des aulnes", "scientific_name": "Spinus spinus", "english_name": "Eurasian Siskin", "habitat": "forest", "frequency": "common" },
+  { "id": 10, "french_name": "Troglodyte mignon", "scientific_name": "Troglodytes troglodytes", "english_name": "Eurasian Wren", "habitat": "forest", "frequency": "common" }
+]
