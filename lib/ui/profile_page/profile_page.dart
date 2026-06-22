@@ -2,8 +2,51 @@ import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  String _currentProfileImage = 'assets/images/profile_user.jpg'; // Image par défaut
+
+  // Liste des chemins des photos de profil disponibles
+  final List<String> _availableProfileImages = [
+    'assets/images/profils/profil_1.png',
+    'assets/images/profils/profil_2.png',
+    'assets/images/profils/profil_3.png',
+    'assets/images/profils/profil_4.png',
+  ];
+
+  Future<void> _changeProfilePicture() async {
+    await showDialog( 
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Choisir une nouvelle photo de profil'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                for (var imagePath in _availableProfileImages) 
+                  ListTile(
+                    leading: Image.asset(imagePath, width: 50, height: 50, fit: BoxFit.cover),
+                    title: Text('Photo ${imagePath.split('/').last.split('.').first.replaceAll('profil_', '')}'),
+                    onTap: () {
+                      setState(() {
+                        _currentProfileImage = imagePath;
+                      });
+                      Navigator.of(context).pop(); // Fermer le dialogue
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,24 +86,27 @@ class ProfilePage extends StatelessWidget {
                   Stack(
                     alignment: Alignment.center,
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 70,
-                        backgroundImage: AssetImage('assets/images/profile_user.jpg'),
+                        backgroundImage: AssetImage(_currentProfileImage), // Utilise l'image sélectionnée
                       ),
                       Positioned(
                         bottom: 0,
                         right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.blue.shade900, width: 2),
-                          ),
-                          child: const Icon(
-                            Icons.check_circle,
-                            color: Colors.green,
-                            size: 28,
+                        child: GestureDetector(
+                           onTap: _changeProfilePicture, // Appel de la fonction pour changer la photo
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.blue.shade900, width: 2),
+                            ),
+                            child: const Icon(
+                              Icons.edit, // Icône pour éditer
+                              color: Colors.blue,
+                              size: 28,
+                            ),
                           ),
                         ),
                       ),
@@ -106,7 +152,6 @@ class ProfilePage extends StatelessWidget {
             _buildMenuItem(
               icon: Icons.notifications_none,
               title: 'Notifications',
-              showRedDot: true,
               onTap: () {  },
             ),
             _buildMenuItem(
@@ -124,9 +169,7 @@ class ProfilePage extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.logout, color: Colors.white),
-                label: const Text('Se déconnecter', style: TextStyle(color: Colors.white)),
+              child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orange.shade700,
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
@@ -138,6 +181,14 @@ class ProfilePage extends StatelessWidget {
                 onPressed: () {
                   Provider.of<AuthViewModel>(context, listen: false).signOut();
                 },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.logout, color: Colors.white),
+                    const SizedBox(width: 8),
+                    const Text('Se déconnecter', style: TextStyle(color: Colors.white)),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 40),
@@ -152,15 +203,20 @@ class ProfilePage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
       decoration: BoxDecoration(
-        color: isCentral ? Colors.white : Colors.white.withOpacity(0.9),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isCentral ? Colors.blue.shade900 : Colors.grey.shade300,
           width: isCentral ? 2 : 1,
         ),
-        boxShadow: isCentral ? [
-          BoxShadow( color: Colors.black.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 3)),
-        ] : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 1,
+            blurRadius: 3,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       width: isCentral ? 120 : 100,
       child: Column(
@@ -191,7 +247,6 @@ class ProfilePage extends StatelessWidget {
   Widget _buildMenuItem({
     required IconData icon,
     required String title,
-    bool showRedDot = false,
     required VoidCallback onTap,
   }) {
     return Padding(
@@ -199,12 +254,16 @@ class ProfilePage extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
-              BoxShadow( color: Colors.black.withOpacity(0.05), blurRadius: 3, offset: const Offset(0, 2)),
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 3,
+                offset: const Offset(0, 2),
+              ),
             ],
           ),
           child: Row(
@@ -223,16 +282,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ],
               ),
-              Row(
-                children: [
-                  if (showRedDot)
-                    Container(
-                      width: 8, height: 8, margin: const EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle), 
-                    ),
-                  const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
-                ],
-              )
+              const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
             ],
           ),
         ),
