@@ -117,6 +117,36 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  Future<String?> changePassword(String currentPassword, String newPassword) async {
+    try {
+      final response = await _dio.put(
+        '/users/$_userId/password',
+        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+        options: Options(headers: {'Authorization': 'Bearer $_token'}),
+      );
+      if (response.statusCode == 200) return null;
+      return _extractErrorMessage(response);
+    } catch (e) {
+      return _extractNetworkError(e);
+    }
+  }
+
+  Future<String?> deleteAccount() async {
+    try {
+      final response = await _dio.delete(
+        '/users/$_userId',
+        options: Options(headers: {'Authorization': 'Bearer $_token'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        await signOut();
+        return null;
+      }
+      return _extractErrorMessage(response);
+    } catch (e) {
+      return _extractNetworkError(e);
+    }
+  }
+
   Future<void> signOut() async {
     await _storageService.clearAll();
     _token = null;

@@ -1,4 +1,5 @@
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
+import 'package:birdid/ui/auth_page/terms_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -124,7 +125,10 @@ class _AuthPageState extends State<AuthPage> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () {},
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const TermsPage()),
+                          ),
                           child: const Text(
                             'Conditions d\'utilisations',
                             style: TextStyle(color: Colors.black54),

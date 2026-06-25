@@ -1,6 +1,8 @@
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
+import 'package:birdid/ui/auth_page/terms_page.dart';
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
+import 'package:birdid/ui/profile_page/account_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -48,28 +50,26 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _changeProfilePicture() async {
     await showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Choisir une nouvelle photo de profil'),
-          content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                for (var imagePath in _availableProfileImages)
-                  ListTile(
-                    leading: Image.asset(imagePath, width: 50, height: 50, fit: BoxFit.cover),
-                    title: Text('Photo ${imagePath.split('/').last.split('.').first.replaceAll('profil_', '')}'),
-                    onTap: () {
-                      setState(() {
-                        _currentProfileImage = imagePath;
-                      });
-                      Navigator.of(context).pop();
-                    },
-                  ),
-              ],
-            ),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Choisir une photo de profil'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _availableProfileImages
+                .map((path) => ListTile(
+                      leading: CircleAvatar(
+                          backgroundImage: AssetImage(path), radius: 24),
+                      title: Text(
+                          'Avatar ${path.split('/').last.split('.').first.replaceAll('profil_', '')}'),
+                      onTap: () {
+                        setState(() => _currentProfileImage = path);
+                        Navigator.of(ctx).pop();
+                      },
+                    ))
+                .toList(),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -77,141 +77,17 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return Consumer<AuthViewModel>(
       builder: (context, authViewModel, _) {
-        final isAuthenticated = authViewModel.status == AuthStatus.authenticated;
+        final isAuthenticated =
+            authViewModel.status == AuthStatus.authenticated;
 
         return Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.white),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: const Text('Profil', style: TextStyle(color: Colors.white)),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.settings, color: Colors.white),
-                onPressed: () {},
-              ),
-            ],
-            backgroundColor: Colors.blue.shade900,
-          ),
+          backgroundColor: const Color(0xFFF2F4F8),
           body: SingleChildScrollView(
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(20.0),
-                  decoration: BoxDecoration(color: Colors.blue.shade900),
-                  child: Column(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 70,
-                            backgroundImage: AssetImage(_currentProfileImage),
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: GestureDetector(
-                              onTap: _changeProfilePicture,
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.blue.shade900, width: 2),
-                                ),
-                                child: const Icon(Icons.edit, color: Colors.blue, size: 28),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 15),
-                      Text(
-                        isAuthenticated ? (authViewModel.userName ?? 'Utilisateur') : 'Visiteur',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        isAuthenticated ? 'Membre BirdID' : 'Mode local',
-                        style: TextStyle(fontSize: 16, color: Colors.blue.shade100),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildStatBox(context, '$_speciesCount', 'Espèces'),
-                          _buildStatBox(context, '$_points', 'pts', isCentral: true),
-                          _buildStatBox(context, '$_rareCount', 'Rares'),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                _buildMenuItem(
-                  icon: Icons.person_outline,
-                  title: 'Mon Compte',
-                  onTap: () {},
-                ),
-                _buildMenuItem(
-                  icon: Icons.info_outline,
-                  title: 'À propos',
-                  onTap: () {},
-                ),
-
-                const SizedBox(height: 30),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-                  child: isAuthenticated
-                      ? ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange.shade700,
-                            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                            elevation: 5,
-                          ),
-                          onPressed: () {
-                            authViewModel.signOut();
-                          },
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.logout, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Se déconnecter', style: TextStyle(color: Colors.white)),
-                            ],
-                          ),
-                        )
-                      : ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
-                            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                            elevation: 5,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const AuthPage()),
-                            );
-                          },
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.login, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Se connecter / S\'inscrire', style: TextStyle(color: Colors.white)),
-                            ],
-                          ),
-                        ),
-                ),
+                _buildHeader(isAuthenticated, authViewModel),
+                const SizedBox(height: 24),
+                _buildMenuSection(context, isAuthenticated, authViewModel),
                 const SizedBox(height: 40),
               ],
             ),
@@ -221,88 +97,393 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildStatBox(BuildContext context, String count, String label, {bool isCentral = false}) {
+  Widget _buildHeader(bool isAuthenticated, AuthViewModel authViewModel) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isCentral ? Colors.blue.shade900 : Colors.grey.shade300,
-          width: isCentral ? 2 : 1,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.blue.shade900, Colors.blue.shade600],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            spreadRadius: 1,
-            blurRadius: 3,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
-      width: isCentral ? 120 : 100,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+          child: Column(
+            children: [
+              // Avatar
+              GestureDetector(
+                onTap: _changeProfilePicture,
+                child: Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.25),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        radius: 52,
+                        backgroundImage: AssetImage(_currentProfileImage),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 2,
+                      right: 2,
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                              color: Colors.blue.shade900, width: 1.5),
+                        ),
+                        child: Icon(Icons.camera_alt,
+                            color: Colors.blue.shade900, size: 16),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Nom
+              Text(
+                isAuthenticated
+                    ? (authViewModel.userName ?? 'Utilisateur')
+                    : 'Visiteur',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 0.3,
+                ),
+              ),
+              const SizedBox(height: 6),
+
+              // Badge statut
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                      color: Colors.white.withOpacity(0.3), width: 1),
+                ),
+                child: Text(
+                  isAuthenticated ? 'Membre BirdID' : 'Mode local',
+                  style: const TextStyle(
+                      fontSize: 13, color: Colors.white),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Stats
+              IntrinsicHeight(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildStat(_speciesCount, 'Espèces',
+                        Icons.flutter_dash_outlined),
+                    _buildStatDivider(),
+                    _buildStat(_points, 'Points', Icons.star_outline),
+                    _buildStatDivider(),
+                    _buildStat(_rareCount, 'Rares', Icons.diamond_outlined),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStat(int value, String label, IconData icon) {
+    return Expanded(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            count,
-            style: TextStyle(
-              fontSize: isCentral ? 28 : 22,
-              fontWeight: FontWeight.bold,
-              color: isCentral ? Colors.blue.shade900 : Colors.black87,
+          Icon(icon, color: Colors.white.withOpacity(0.85), size: 20),
+          const SizedBox(height: 6),
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: 0, end: value),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOut,
+            builder: (_, v, __) => Text(
+              '$v',
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              fontSize: isCentral ? 14 : 12,
-              color: isCentral ? Colors.blue.shade700 : Colors.grey.shade600,
-            ),
-            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.75)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMenuItem({
+  Widget _buildStatDivider() {
+    return Container(
+      width: 1,
+      height: 40,
+      color: Colors.white.withOpacity(0.2),
+    );
+  }
+
+  Widget _buildMenuSection(
+      BuildContext context, bool isAuthenticated, AuthViewModel authViewModel) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          // Groupe principal
+          _buildCard([
+            _buildTile(
+              icon: Icons.person_outline,
+              iconColor: Colors.blue.shade700,
+              title: 'Mon Compte',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) =>
+                    AccountPage(profileImage: _currentProfileImage),
+              )),
+            ),
+            _buildDivider(),
+            _buildTile(
+              icon: Icons.description_outlined,
+              iconColor: Colors.indigo.shade400,
+              title: 'Conditions d\'utilisation',
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TermsPage())),
+            ),
+          ]),
+
+          const SizedBox(height: 16),
+          _buildLevelCard(),
+          const SizedBox(height: 16),
+
+          // Bouton connexion / déconnexion
+          if (isAuthenticated)
+            _buildCard([
+              _buildTile(
+                icon: Icons.logout,
+                iconColor: Colors.orange.shade700,
+                title: 'Se déconnecter',
+                titleColor: Colors.orange.shade700,
+                onTap: () => authViewModel.signOut(),
+                showArrow: false,
+              ),
+            ])
+          else
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AuthPage())),
+                icon: const Icon(Icons.login, color: Colors.white),
+                label: const Text('Se connecter / S\'inscrire',
+                    style: TextStyle(color: Colors.white, fontSize: 15)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade700,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  elevation: 2,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCard(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _buildTile({
     required IconData icon,
+    required Color iconColor,
     required String title,
     required VoidCallback onTap,
+    Color? titleColor,
+    bool showArrow = true,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 3,
-                offset: const Offset(0, 2),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: Colors.blue.shade700),
-                  const SizedBox(width: 15),
-                  Text(title, style: const TextStyle(fontSize: 16, color: Colors.black87)),
-                ],
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: titleColor ?? Colors.black87,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-              const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
-            ],
-          ),
+            ),
+            if (showArrow)
+              Icon(Icons.arrow_forward_ios,
+                  size: 14, color: Colors.grey.shade400),
+          ],
         ),
       ),
     );
+  }
+
+  Widget _buildLevelCard() {
+    final rankName = _getRankName(_points);
+    final next = _getNextThreshold(_points);
+    final prev = _getPrevThreshold(_points);
+    final progress = next != null
+        ? ((_points - prev) / (next - prev)).clamp(0.0, 1.0)
+        : 1.0;
+
+    return _buildCard([
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.amber.shade600.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.emoji_events_outlined,
+                  color: Colors.amber.shade700, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(rankName,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87)),
+                      Text(
+                        next != null ? '$_points / $next pts' : '$_points pts',
+                        style:
+                            TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: progress),
+                      duration: const Duration(milliseconds: 1000),
+                      curve: Curves.easeOut,
+                      builder: (_, v, __) => LinearProgressIndicator(
+                        value: v,
+                        minHeight: 5,
+                        backgroundColor: Colors.grey.shade100,
+                        valueColor:
+                            AlwaysStoppedAnimation(Colors.blue.shade600),
+                      ),
+                    ),
+                  ),
+                  if (next != null) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      'Encore ${next - _points} pts pour ${_getNextRankName(_points)}',
+                      style:
+                          TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 5),
+                    Text('Niveau maximum atteint !',
+                        style: TextStyle(
+                            fontSize: 11, color: Colors.amber.shade700)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  String _getRankName(int pts) {
+    if (pts < 50) return 'Novice';
+    if (pts < 150) return 'Observateur';
+    if (pts < 300) return 'Naturaliste';
+    if (pts < 500) return 'Expert';
+    return 'Ornithologue';
+  }
+
+  String _getNextRankName(int pts) {
+    if (pts < 50) return 'Observateur';
+    if (pts < 150) return 'Naturaliste';
+    if (pts < 300) return 'Expert';
+    return 'Ornithologue';
+  }
+
+  int? _getNextThreshold(int pts) {
+    if (pts < 50) return 50;
+    if (pts < 150) return 150;
+    if (pts < 300) return 300;
+    if (pts < 500) return 500;
+    return null;
+  }
+
+  int _getPrevThreshold(int pts) {
+    if (pts < 50) return 0;
+    if (pts < 150) return 50;
+    if (pts < 300) return 150;
+    if (pts < 500) return 300;
+    return 500;
+  }
+
+  Widget _buildDivider() {
+    return Divider(
+        height: 1, indent: 66, endIndent: 16, color: Colors.grey.shade100);
   }
 }
