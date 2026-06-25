@@ -4,7 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'view_models/map_view_model.dart';
-import '../notebook_page/view_models/notebook_view_model.dart';
+import '../notebook_page/detail_view.dart';
 import '../../data/services/local/app_database.dart';
 
 class MapPage extends StatefulWidget {
@@ -32,16 +32,20 @@ class _MapPageState extends State<MapPage> {
           _moveToUserLocation();
         }
       } else {
-        viewModel.loadObservations((obs) => _showObservationPopup(obs));
+        viewModel.loadObservations((obs, pos) {
+          _mapController.move(pos, 15.0);
+          _showObservationPopup(obs);
+        });
       }
     });
   }
 
   void _showObservationPopup(Observation obs) {
+    final pageContext = context;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
+      builder: (sheetContext) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -63,7 +67,7 @@ class _MapPageState extends State<MapPage> {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.file(
                   File(obs.media!),
-                  height: 150,
+                  height: 220,
                   width: double.infinity,
                   fit: BoxFit.cover,
                 ),
@@ -82,9 +86,12 @@ class _MapPageState extends State<MapPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.pop(context);
-                  context.read<NotebookViewModel>().selectObservation(obs);
-                  // Tu pourrais aussi naviguer vers la page du carnet ici si besoin
+                  Navigator.pop(sheetContext);
+                  Navigator.of(pageContext).push(
+                    MaterialPageRoute(
+                      builder: (_) => DetailView(observation: obs),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF4A89BF),

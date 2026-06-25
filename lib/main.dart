@@ -1,5 +1,5 @@
 import 'package:birdid/data/services/local/app_database.dart';
-import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
+import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/home_page.dart';
 import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';

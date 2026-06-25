@@ -17,7 +17,7 @@ class MapViewModel extends ChangeNotifier {
 
   static const LatLng _defaultLocation = LatLng(48.8566, 2.3522);
 
-  Future<void> loadObservations(Function(Observation) onMarkerTap) async {
+  Future<void> loadObservations(Function(Observation, LatLng) onMarkerTap) async {
     final observations = await _database.observationsDao.getAllObservations();
     _markers = observations.map((obs) {
       final pos = _parseCoordinates(obs.coordinate);
@@ -27,7 +27,7 @@ class MapViewModel extends ChangeNotifier {
         height: 45,
         key: ValueKey('obs_${obs.id}'),
         child: GestureDetector(
-          onTap: () => onMarkerTap(obs),
+          onTap: () => onMarkerTap(obs, pos),
           child: const Icon(Icons.location_on, color: Colors.green, size: 45),
         ),
       );

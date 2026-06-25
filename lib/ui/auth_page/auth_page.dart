@@ -1,4 +1,4 @@
-import 'package:birdid/ui/auth_page/widgets/auth_view_model.dart';
+import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -31,7 +31,8 @@ class _AuthPageState extends State<AuthPage> {
     } else {
       if (_passwordController.text == _confirmPasswordController.text) {
         await authViewModel.signUp(
-          _emailController.text,
+          _usernameController.text.trim(),
+          _emailController.text.trim(),
           _passwordController.text,
         );
       } else {
@@ -41,10 +42,14 @@ class _AuthPageState extends State<AuthPage> {
       }
     }
 
+    if (!mounted) return;
+
     if (authViewModel.status == AuthStatus.error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(authViewModel.errorMessage ?? 'Une erreur est survenue.')),
       );
+    } else if (authViewModel.status == AuthStatus.authenticated) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -62,11 +67,9 @@ class _AuthPageState extends State<AuthPage> {
     final scaffoldBackgroundColor = Theme.of(context).scaffoldBackgroundColor;
 
     return Scaffold(
-      body: ChangeNotifierProvider(
-        create: (_) => AuthViewModel(),
-        child: Consumer<AuthViewModel>(
-          builder: (context, authViewModel, _) {
-            return Column(
+      body: Consumer<AuthViewModel>(
+        builder: (context, authViewModel, _) {
+          return Column(
               children: [
                 Stack(
                   children: [
@@ -133,8 +136,7 @@ class _AuthPageState extends State<AuthPage> {
                 ),
               ],
             );
-          },
-        ),
+        },
       ),
     );
   }

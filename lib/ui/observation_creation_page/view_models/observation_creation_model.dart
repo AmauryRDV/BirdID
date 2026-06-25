@@ -119,8 +119,8 @@ class ObservationCreationViewModel extends ChangeNotifier {
       );
 
       await _repository.insertObservation(companion);
-      
-      // Mise à jour des succès après une création réussie
+
+      await _achievementService.addPointsForObservation(0, birdData['frequency']?.toString());
       await _achievementService.updateAchievements(0);
 
       _setLoading(false);

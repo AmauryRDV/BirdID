@@ -61,6 +61,23 @@ class AchievementService {
     }
   }
 
+  Future<void> addPointsForObservation(int userId, String? rarity) async {
+    final points = _rarityPoints(rarity);
+    if (points > 0) {
+      await _addPointsToUser(userId, points);
+      debugPrint("🪙 +$points pts pour rareté '$rarity'");
+    }
+  }
+
+  int _rarityPoints(String? rarity) {
+    switch (rarity) {
+      case 'Très rare': return 50;
+      case 'Rare': return 25;
+      case 'Peu commun': return 10;
+      default: return 5;
+    }
+  }
+
   Future<void> _addPointsToUser(int userId, int points) async {
     await _database.usersDao.addPoints(userId, points);
   }

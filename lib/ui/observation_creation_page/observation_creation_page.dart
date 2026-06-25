@@ -195,7 +195,7 @@ class ObservationCreationPage extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text("Observation enregistrée avec succès !")),
                     );
-                    Navigator.of(context).pop();
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                   }
                 } else {
                   if (context.mounted) {
