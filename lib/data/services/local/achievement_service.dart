@@ -78,6 +78,11 @@ class AchievementService {
     }
   }
 
+  Future<int> getUserPoints(int userId) async {
+    final user = await _database.usersDao.getUser(userId);
+    return user?.points ?? 0;
+  }
+
   Future<void> _addPointsToUser(int userId, int points) async {
     await _database.usersDao.addPoints(userId, points);
   }

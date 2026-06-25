@@ -10,119 +10,138 @@ import 'package:birdid/core/app_colors.dart';
 class NotebookPage extends StatelessWidget {
   const NotebookPage({super.key});
 
+  // ── Date helpers ────────────────────────────────────────────────────────────
+
+  String _formatDateLabel(String key) {
+    final date = DateTime.parse(key);
+    final today = DateTime.now();
+    final yesterday = today.subtract(const Duration(days: 1));
+
+    if (_sameDay(date, today)) return "Aujourd'hui";
+    if (_sameDay(date, yesterday)) return 'Hier';
+
+    const weekdays = [
+      'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'
+    ];
+    const months = [
+      'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+      'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+    ];
+
+    final day = weekdays[date.weekday - 1];
+    final month = months[date.month - 1];
+    final yearSuffix =
+        date.year != today.year ? ' ${date.year}' : '';
+    return '$day ${date.day} $month$yearSuffix';
+  }
+
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  // ── Build ────────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<NotebookViewModel>();
 
     if (viewModel.selectedObservation != null) {
-      return DetailView(
-        observation: viewModel.selectedObservation!,
-      );
+      return DetailView(observation: viewModel.selectedObservation!);
     }
 
     return Scaffold(
-      backgroundColor: AppColors.neutral,
+      backgroundColor: const Color(0xFFF2F4F8),
       body: SafeArea(
         child: StreamBuilder<Map<String, List<Observation>>>(
           stream: viewModel.groupedObservationsStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary));
             }
 
             final grouped = snapshot.data ?? {};
-            if (grouped.isEmpty) return _buildEmptyState();
+            if (grouped.isEmpty) return _buildEmptyState(context);
 
+            final allObs =
+                grouped.values.expand((l) => l).toList();
+            final totalObs = allObs.length;
+            final uniqueSpecies =
+                allObs.map((o) => o.latinBirdName).toSet().length;
             final dates = grouped.keys.toList();
 
             return CustomScrollView(
               slivers: [
-                _buildHeader(),
-                _buildDescription(),
-                _buildSortFilter(viewModel),
-
-                for (var date in dates) ...[
+                _buildHeader(totalObs, uniqueSpecies),
+                _buildToolbar(context, viewModel),
+                for (final date in dates) ...[
                   _buildDateHeader(date),
-                  _buildPhotoGrid(grouped[date]!),
+                  viewModel.isGridView
+                      ? _buildGrid(context, grouped[date]!, viewModel)
+                      : _buildList(context, grouped[date]!, viewModel),
                 ],
-
-                const SliverToBoxAdapter(child: SizedBox(height: 50)),
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
             );
           },
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const ScanPage()),
-          );
-        },
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ScanPage()),
+        ),
         backgroundColor: AppColors.secondary,
+        shape: const CircleBorder(),
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.only(top: 40, bottom: 20, left: 20, right: 20),
-        child: Center(
-          child: Text(
-            "Mon carnet",
-            style: TextStyle(
-              fontSize: 32,
-              color: AppColors.primaryDark,
-              fontWeight: FontWeight.w700,
-            ),
+  // ── Header ───────────────────────────────────────────────────────────────────
+
+  Widget _buildHeader(int totalObs, int uniqueSpecies) {
+    return SliverToBoxAdapter(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.blue.shade900, Colors.blue.shade600],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDescription() {
-    return const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.only(left: 20, right: 20, bottom: 20),
-        child: Text(
-          "Explorez vos découvertes et vos moments en pleine nature.",
-          style: TextStyle(fontSize: 14, color: AppColors.neutralDark),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSortFilter(NotebookViewModel viewModel) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        child: InkWell(
-          onTap: () => viewModel.toggleSortOrder(),
-          borderRadius: BorderRadius.circular(8),
+        child: SafeArea(
+          bottom: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Text(
+                  'Mon Carnet',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Explorez vos découvertes en pleine nature.',
+                  style: TextStyle(
+                      fontSize: 13, color: Colors.white.withOpacity(0.75)),
+                ),
+                const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Icon(Icons.sort, color: AppColors.neutralDark, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      viewModel.isAscending 
-                          ? "Plus ancien au plus récent" 
-                          : "Plus récent au plus ancien",
-                      style: const TextStyle(color: AppColors.neutralDark),
-                    ),
+                    _StatPill(
+                        icon: Icons.assignment_outlined,
+                        label: '$totalObs observation${totalObs > 1 ? 's' : ''}'),
+                    const SizedBox(width: 10),
+                    _StatPill(
+                        icon: Icons.flutter_dash,
+                        label:
+                            '$uniqueSpecies espèce${uniqueSpecies > 1 ? 's' : ''}'),
                   ],
-                ),
-                Icon(
-                  viewModel.isAscending ? Icons.arrow_upward : Icons.arrow_downward,
-                  size: 16,
-                  color: AppColors.neutralDark,
                 ),
               ],
             ),
@@ -132,80 +151,461 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDateHeader(String date) {
+  // ── Toolbar (sort + view toggle) ─────────────────────────────────────────────
+
+  Widget _buildToolbar(BuildContext context, NotebookViewModel viewModel) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 30, 20, 15),
-        child: Text(
-          date,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primaryDark,
-          ),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+        child: Row(
+          children: [
+            // Sort toggle
+            Expanded(
+              child: InkWell(
+                onTap: viewModel.toggleSortOrder,
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1))
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        viewModel.isAscending
+                            ? Icons.arrow_upward
+                            : Icons.arrow_downward,
+                        size: 15,
+                        color: Colors.blue.shade700,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        viewModel.isAscending
+                            ? 'Plus ancien'
+                            : 'Plus récent',
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.blue.shade800,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // View toggle
+            _ViewToggleButton(
+              icon: viewModel.isGridView
+                  ? Icons.view_list_outlined
+                  : Icons.grid_view_outlined,
+              onTap: viewModel.toggleViewMode,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildPhotoGrid(List<Observation> observations) {
+  // ── Date header ──────────────────────────────────────────────────────────────
+
+  Widget _buildDateHeader(String key) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 10),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: Colors.blue.shade700,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              _formatDateLabel(key),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade900,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Grid view ────────────────────────────────────────────────────────────────
+
+  Widget _buildGrid(BuildContext context, List<Observation> observations,
+      NotebookViewModel viewModel) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverGrid(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
         ),
         delegate: SliverChildBuilderDelegate(
-              (context, index) => _buildPhotoCard(context, observations[index]),
+          (context, index) =>
+              _GridCard(obs: observations[index], viewModel: viewModel),
           childCount: observations.length,
         ),
       ),
     );
   }
 
-  Widget _buildPhotoCard(BuildContext context, Observation obs) {
-    final viewModel = context.read<NotebookViewModel>();
-    return GestureDetector(
-      onTap: () {
-        viewModel.selectObservation(obs);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: obs.media != null
-              ? Image.file(File(obs.media!), fit: BoxFit.cover)
-              : const Icon(Icons.image_not_supported, size: 40, color: AppColors.neutralDark),
+  // ── List view ────────────────────────────────────────────────────────────────
+
+  Widget _buildList(BuildContext context, List<Observation> observations,
+      NotebookViewModel viewModel) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _ListCard(obs: observations[index], viewModel: viewModel),
+          ),
+          childCount: observations.length,
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  // ── Empty state ──────────────────────────────────────────────────────────────
+
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.camera_alt_outlined, size: 80, color: AppColors.neutralDark.withOpacity(0.6)),
-          const SizedBox(height: 16),
-          Text(
-            "Aucune observation encore enregistrée.",
-            style: TextStyle(fontSize: 16, color: AppColors.neutralDark),
+          Container(
+            width: 90,
+            height: 90,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.camera_alt_outlined,
+                size: 44, color: Colors.blue.shade300),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 20),
+          Text(
+            'Aucune observation',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade900),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Partez observer et identifiez\nvos premiers oiseaux !',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+          ),
+          const SizedBox(height: 28),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ScanPage()),
+            ),
+            icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
+            label: const Text('Scanner un oiseau',
+                style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.secondary,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Grid card ─────────────────────────────────────────────────────────────────
+
+class _GridCard extends StatelessWidget {
+  final Observation obs;
+  final NotebookViewModel viewModel;
+
+  const _GridCard({required this.obs, required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => viewModel.selectObservation(obs),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Photo ou placeholder
+            obs.media != null
+                ? Image.file(
+                    File(obs.media!),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _GridPlaceholder(),
+                  )
+                : _GridPlaceholder(),
+
+            // Gradient + nom en bas
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding:
+                    const EdgeInsets.fromLTRB(6, 16, 6, 6),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.65),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                child: Text(
+                  obs.birdName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    shadows: [
+                      Shadow(color: Colors.black45, blurRadius: 4)
+                    ],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GridPlaceholder extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.blue.shade50,
+      child: Icon(Icons.flutter_dash,
+          size: 32, color: Colors.blue.shade200),
+    );
+  }
+}
+
+// ── List card ─────────────────────────────────────────────────────────────────
+
+class _ListCard extends StatelessWidget {
+  final Observation obs;
+  final NotebookViewModel viewModel;
+
+  const _ListCard({required this.obs, required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    final timeStr =
+        '${obs.hour.hour.toString().padLeft(2, '0')}:${obs.hour.minute.toString().padLeft(2, '0')}';
+
+    return GestureDetector(
+      onTap: () => viewModel.selectObservation(obs),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 2)),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Thumbnail
+            ClipRRect(
+              borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(14)),
+              child: SizedBox(
+                width: 80,
+                height: 80,
+                child: obs.media != null
+                    ? Image.file(
+                        File(obs.media!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            _ListPlaceholder(),
+                      )
+                    : _ListPlaceholder(),
+              ),
+            ),
+
+            // Infos
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      obs.birdName,
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue.shade900),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      obs.latinBirdName,
+                      style: const TextStyle(
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                          color: Colors.grey),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time_outlined,
+                            size: 12,
+                            color: Colors.grey.shade400),
+                        const SizedBox(width: 3),
+                        Text(timeStr,
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade500)),
+                        if (obs.coordinate.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          Icon(Icons.place_outlined,
+                              size: 12,
+                              color: Colors.grey.shade400),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(
+                              obs.coordinate,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey.shade500),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Icon(Icons.chevron_right,
+                  color: Colors.grey.shade300, size: 20),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ListPlaceholder extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.blue.shade50,
+      child: Icon(Icons.flutter_dash,
+          size: 32, color: Colors.blue.shade200),
+    );
+  }
+}
+
+// ── Helpers widgets ───────────────────────────────────────────────────────────
+
+class _StatPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _StatPill({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+        border:
+            Border.all(color: Colors.white.withOpacity(0.25), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white, size: 13),
+          const SizedBox(width: 5),
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ViewToggleButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ViewToggleButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 1))
+          ],
+        ),
+        child: Icon(icon, size: 20, color: Colors.blue.shade700),
       ),
     );
   }

@@ -22,9 +22,7 @@ class ObservationCreationPage extends StatelessWidget {
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );
-    if (picked != null) {
-      viewModel.setSelectedDate(picked);
-    }
+    if (picked != null) viewModel.setSelectedDate(picked);
   }
 
   Future<void> _selectTime(BuildContext context, ObservationCreationViewModel viewModel) async {
@@ -32,9 +30,7 @@ class ObservationCreationPage extends StatelessWidget {
       context: context,
       initialTime: viewModel.selectedTime,
     );
-    if (picked != null) {
-      viewModel.setSelectedTime(picked);
-    }
+    if (picked != null) viewModel.setSelectedTime(picked);
   }
 
   @override
@@ -48,55 +44,67 @@ class ObservationCreationPage extends StatelessWidget {
 
     noteController.addListener(() => viewModel.setNote(noteController.text));
 
-    Widget _buildSectionTitle(String title) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 15),
-        child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1F4362))),
-      );
-    }
+    Widget buildSectionTitle(String title) => Padding(
+          padding: const EdgeInsets.only(bottom: 15),
+          child: Text(title,
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1F4362))),
+        );
 
-    Widget _buildTextField(IconData icon, String hint, TextEditingController controller, Function(String)? onChanged, {IconData? suffixIcon}) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          controller: controller,
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
-            suffixIcon: suffixIcon != null ? Icon(suffixIcon, color: Colors.grey) : null,
-            hintText: hint,
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+    Widget buildTextField(IconData icon, String hint,
+            TextEditingController controller, Function(String)? onChanged,
+            {IconData? suffixIcon}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
+              suffixIcon: suffixIcon != null
+                  ? Icon(suffixIcon, color: Colors.grey)
+                  : null,
+              hintText: hint,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
+            ),
           ),
-        ),
-      );
-    }
+        );
 
-    Widget _buildPickerField({required IconData icon, required String hint, required TextEditingController controller, required VoidCallback onTap}) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          onTap: onTap,
-          child: IgnorePointer(
-            child: TextField(
-              controller: controller,
-              readOnly: true,
-              decoration: InputDecoration(
-                prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
-                hintText: hint,
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+    Widget buildPickerField(
+            {required IconData icon,
+            required String hint,
+            required TextEditingController controller,
+            required VoidCallback onTap}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            onTap: onTap,
+            child: IgnorePointer(
+              child: TextField(
+                controller: controller,
+                readOnly: true,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
+                  hintText: hint,
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none),
+                ),
               ),
             ),
           ),
-        ),
-      );
-    }
+        );
 
-    Widget _buildChoiceChip(String label, IconData icon) {
-      bool isSelected = viewModel.selectedSize == label;
+    Widget buildChoiceChip(String label, IconData icon) {
+      final isSelected = viewModel.selectedSize == label;
       return GestureDetector(
         onTap: () => viewModel.setSelectedSize(label),
         child: Container(
@@ -105,14 +113,19 @@ class ObservationCreationPage extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected ? const Color(0xFF4A89BF) : Colors.white,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: isSelected ? const Color(0xFF4A89BF) : Colors.grey.shade300),
+            border: Border.all(
+                color: isSelected
+                    ? const Color(0xFF4A89BF)
+                    : Colors.grey.shade300),
           ),
-          child: Column(
-            children: [
-              Icon(icon, color: isSelected ? Colors.white : Colors.grey, size: 20),
-              Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.grey, fontSize: 12)),
-            ],
-          ),
+          child: Column(children: [
+            Icon(icon,
+                color: isSelected ? Colors.white : Colors.grey, size: 20),
+            Text(label,
+                style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.grey,
+                    fontSize: 12)),
+          ]),
         ),
       );
     }
@@ -137,27 +150,32 @@ class ObservationCreationPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: Column(
-                children: [
-                  Text(
-                    birdData['french_name'],
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF4A89BF)),
-                  ),
-                  const SizedBox(height: 5),
-                ],
+              child: Text(
+                birdData['french_name'],
+                style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF4A89BF)),
               ),
             ),
             const SizedBox(height: 20),
-
             ClipRRect(
               borderRadius: BorderRadius.circular(15),
               child: Image.file(imageFile, height: 200, fit: BoxFit.cover),
             ),
             const SizedBox(height: 25),
 
-            _buildSectionTitle("Où et quand ?"),
-            _buildPickerField(icon: Icons.calendar_today, hint: "Date", controller: dateController, onTap: () => _selectDate(context, viewModel)),
-            _buildPickerField(icon: Icons.access_time, hint: "Heure", controller: timeController, onTap: () => _selectTime(context, viewModel)),
+            buildSectionTitle("Où et quand ?"),
+            buildPickerField(
+                icon: Icons.calendar_today,
+                hint: "Date",
+                controller: dateController,
+                onTap: () => _selectDate(context, viewModel)),
+            buildPickerField(
+                icon: Icons.access_time,
+                hint: "Heure",
+                controller: timeController,
+                onTap: () => _selectTime(context, viewModel)),
             LocationPickerField(
               controller: locationController,
               onLocationSelected: (latitude, longitude, address) {
@@ -168,18 +186,25 @@ class ObservationCreationPage extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
-            _buildSectionTitle("Détails & Notes"),
-            _buildTextField(Icons.edit_note, "Notes (comportement, chant...)", noteController, (value) => viewModel.setNote(value)),
+            buildSectionTitle("Détails & Notes"),
+            buildTextField(
+                Icons.edit_note,
+                "Notes (comportement, chant...)",
+                noteController,
+                (value) => viewModel.setNote(value)),
 
             const SizedBox(height: 20),
-            const Text("Taille", style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1F4362))),
+            const Text("Taille",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1F4362))),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildChoiceChip('Petit', Icons.height),
-                _buildChoiceChip('Moyen', Icons.height),
-                _buildChoiceChip('Grand', Icons.height),
+                buildChoiceChip('Petit', Icons.height),
+                buildChoiceChip('Moyen', Icons.height),
+                buildChoiceChip('Grand', Icons.height),
               ],
             ),
 
@@ -190,29 +215,120 @@ class ObservationCreationPage extends StatelessWidget {
                   birdData: birdData,
                   imageFilePath: imageFile.path,
                 );
+                if (!context.mounted) return;
                 if (success) {
-                  if (context.mounted) {
+                  final newRank = viewModel.rankUp;
+                  if (newRank != null) {
+                    await showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => _RankUpDialog(rankName: newRank),
+                    );
+                    if (context.mounted) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    }
+                  } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Observation enregistrée avec succès !")),
+                      const SnackBar(
+                          content:
+                              Text("Observation enregistrée avec succès !")),
                     );
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   }
                 } else {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Erreur lors de la sauvegarde de l'observation")),
-                    );
-                  }
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text(
+                            "Erreur lors de la sauvegarde de l'observation")),
+                  );
                 }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4A89BF),
                 padding: const EdgeInsets.symmetric(vertical: 18),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
               ),
-              child: const Text("ENREGISTRER L'OBSERVATION", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text("ENREGISTRER L'OBSERVATION",
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
             ),
             const SizedBox(height: 30),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RankUpDialog extends StatelessWidget {
+  final String rankName;
+  const _RankUpDialog({required this.rankName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.amber.shade400, Colors.orange.shade600],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.emoji_events,
+                  color: Colors.white, size: 38),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'NOUVEAU RANG',
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.grey,
+                  letterSpacing: 2),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              rankName,
+              style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue.shade900),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Tu as atteint un nouveau palier.\nContinue à observer !',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade800,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('Super !',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
+              ),
+            ),
           ],
         ),
       ),

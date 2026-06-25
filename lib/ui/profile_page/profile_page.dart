@@ -3,6 +3,7 @@ import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/terms_page.dart';
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/profile_page/account_page.dart';
+import 'package:birdid/utils/rank_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -371,9 +372,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildLevelCard() {
-    final rankName = _getRankName(_points);
-    final next = _getNextThreshold(_points);
-    final prev = _getPrevThreshold(_points);
+    final rankName = RankUtils.getRankName(_points);
+    final next = RankUtils.getNextThreshold(_points);
+    final prev = RankUtils.getPrevThreshold(_points);
     final progress = next != null
         ? ((_points - prev) / (next - prev)).clamp(0.0, 1.0)
         : 1.0;
@@ -432,7 +433,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   if (next != null) ...[
                     const SizedBox(height: 5),
                     Text(
-                      'Encore ${next - _points} pts pour ${_getNextRankName(_points)}',
+                      'Encore ${next - _points} pts pour ${RankUtils.getNextRankName(_points) ?? ''}',
                       style:
                           TextStyle(fontSize: 11, color: Colors.grey.shade500),
                     ),
@@ -449,37 +450,6 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
       ),
     ]);
-  }
-
-  String _getRankName(int pts) {
-    if (pts < 50) return 'Novice';
-    if (pts < 150) return 'Observateur';
-    if (pts < 300) return 'Naturaliste';
-    if (pts < 500) return 'Expert';
-    return 'Ornithologue';
-  }
-
-  String _getNextRankName(int pts) {
-    if (pts < 50) return 'Observateur';
-    if (pts < 150) return 'Naturaliste';
-    if (pts < 300) return 'Expert';
-    return 'Ornithologue';
-  }
-
-  int? _getNextThreshold(int pts) {
-    if (pts < 50) return 50;
-    if (pts < 150) return 150;
-    if (pts < 300) return 300;
-    if (pts < 500) return 500;
-    return null;
-  }
-
-  int _getPrevThreshold(int pts) {
-    if (pts < 50) return 0;
-    if (pts < 150) return 50;
-    if (pts < 300) return 150;
-    if (pts < 500) return 300;
-    return 500;
   }
 
   Widget _buildDivider() {

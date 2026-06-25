@@ -22,6 +22,13 @@ class NotebookViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isGridView = true;
+  bool get isGridView => _isGridView;
+  void toggleViewMode() {
+    _isGridView = !_isGridView;
+    notifyListeners();
+  }
+
   void setEditing(bool value) {
     _isEditing = value;
     if (value && _selectedObservation != null) {
@@ -105,7 +112,7 @@ class NotebookViewModel extends ChangeNotifier {
 
     Map<String, List<Observation>> grouped = {};
     for (var obs in sortedList) {
-      String dateKey = DateFormat('dd/MM/yyyy').format(obs.date);
+      String dateKey = DateFormat('yyyy-MM-dd').format(obs.date);
 
       if (grouped[dateKey] == null) {
         grouped[dateKey] = [];

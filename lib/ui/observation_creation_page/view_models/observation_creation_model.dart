@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../data/services/local/app_database.dart';
 import '../../../data/repositories/observation_repository.dart';
 import '../../../data/services/local/achievement_service.dart';
+import '../../../utils/rank_utils.dart';
 
 class ObservationCreationViewModel extends ChangeNotifier {
   final ObservationRepository _repository;
@@ -14,6 +15,9 @@ class ObservationCreationViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+
+  String? _rankUp;
+  String? get rankUp => _rankUp;
 
   String _note = '';
   String get note => _note;
@@ -120,8 +124,12 @@ class ObservationCreationViewModel extends ChangeNotifier {
 
       await _repository.insertObservation(companion);
 
+      final ptsBefore = await _achievementService.getUserPoints(0);
       await _achievementService.addPointsForObservation(0, birdData['frequency']?.toString());
       await _achievementService.updateAchievements(0);
+      final ptsAfter = await _achievementService.getUserPoints(0);
+
+      _rankUp = RankUtils.checkRankUp(ptsBefore, ptsAfter);
 
       _setLoading(false);
       return true;
