@@ -36,7 +36,7 @@ class ObservationSyncService {
           validateStatus: (status) => status != null && status < 500,
         ));
 
-  Future<SyncResult> syncAll() async {
+  Future<SyncResult> syncAll({int? remoteUserId}) async {
     final unsynced = await _database.observationsDao.getUnsyncedObservations();
 
     int succeeded = 0;
@@ -97,7 +97,30 @@ class ObservationSyncService {
       }
     }
 
+    if (remoteUserId != null) {
+      await _syncPoints(remoteUserId);
+    }
+
     return SyncResult(succeeded: succeeded, failed: failed, skipped: skipped);
+  }
+
+  Future<void> _syncPoints(int remoteUserId) async {
+    try {
+      final localUser = await _database.usersDao.getUser(0);
+      if (localUser == null) return;
+
+      final response = await _dio.put(
+        '/users/$remoteUserId',
+        data: {'points': localUser.points},
+      );
+      if (response.statusCode != null && response.statusCode! < 300) {
+        debugPrint('Sync: points (${localUser.points}) envoyés pour user $remoteUserId ✓');
+      } else {
+        debugPrint('Sync: points → HTTP ${response.statusCode} – ${response.data}');
+      }
+    } catch (e) {
+      debugPrint('Sync: erreur envoi points: $e');
+    }
   }
 
   static String _mapSize(String? size) {

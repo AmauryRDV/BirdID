@@ -658,7 +658,7 @@ class _SyncButton extends StatelessWidget {
           onTap: isSyncing
               ? null
               : () async {
-                  await viewModel.sync(auth.token!);
+                  await viewModel.sync(auth.token!, auth.userId!);
                   if (!context.mounted) return;
                   final result = viewModel.lastSyncResult;
                   if (result == null) return;

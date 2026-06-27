@@ -23,14 +23,14 @@ class NotebookViewModel extends ChangeNotifier {
   Stream<int> get unsyncedCountStream =>
       _database.observationsDao.watchUnsyncedCount();
 
-  Future<void> sync(String token) async {
+  Future<void> sync(String token, int userId) async {
     if (_syncStatus == SyncStatus.syncing) return;
     _syncStatus = SyncStatus.syncing;
     notifyListeners();
 
     try {
       final service = ObservationSyncService(_database, token);
-      _lastSyncResult = await service.syncAll();
+      _lastSyncResult = await service.syncAll(remoteUserId: userId);
       _syncStatus = _lastSyncResult!.failed > 0 ? SyncStatus.error : SyncStatus.success;
     } catch (e) {
       debugPrint('Erreur sync: $e');
