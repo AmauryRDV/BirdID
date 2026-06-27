@@ -25,4 +25,9 @@ class Observations extends Table {
 
   BoolColumn get localisationConfidentiality => boolean().named('localisation_confidentiality').withDefault(const Constant(false))();
   BoolColumn get photoConfidentiality => boolean().named('photo_confidentiality').withDefault(const Constant(false))();
+
+  // Synchro en ligne
+  TextColumn get clientId => text().named('client_id').nullable()();
+  IntColumn get remoteId => integer().named('remote_id').nullable()();
+  BoolColumn get isSynced => boolean().named('is_synced').withDefault(const Constant(false))();
 }

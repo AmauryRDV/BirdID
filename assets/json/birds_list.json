@@ -1,54 +1,418 @@
 [
-  { "id": 1, "french_name": "Pie bavarde", "scientific_name": "Pica pica", "english_name": "Eurasian Magpie", "habitat": "city", "frequency": "common" },
-  { "id": 2, "french_name": "Chardonneret élégant", "scientific_name": "Carduelis carduelis", "english_name": "European Goldfinch", "habitat": "grassland", "frequency": "common" },
-  { "id": 3, "french_name": "Moineau domestique", "scientific_name": "Passer domesticus", "english_name": "House Sparrow", "habitat": "city", "frequency": "common" },
-  { "id": 4, "french_name": "Troglodyte mignon", "scientific_name": "Troglodytes troglodytes", "english_name": "Eurasian Wren", "habitat": "forest", "frequency": "common" },
-  { "id": 5, "french_name": "Grand-duc d'Europe", "scientific_name": "Bubo bubo", "english_name": "Eurasian Eagle-Owl", "habitat": "forest", "frequency": "rare" },
-  { "id": 6, "french_name": "Héron cendré", "scientific_name": "Ardea cinerea", "english_name": "Grey Heron", "habitat": "marsh", "frequency": "common" },
-  { "id": 7, "french_name": "Merle noir", "scientific_name": "Turdus merula", "english_name": "Common Blackbird", "habitat": "city", "frequency": "common" },
-  { "id": 8, "french_name": "Mouette rieuse", "scientific_name": "Chroicocephalus ridibundus", "english_name": "Black-headed Gull", "habitat": "sea", "frequency": "common" },
-  { "id": 9, "french_name": "Cygne tuberculé", "scientific_name": "Cygnus olor", "english_name": "Mute Swan", "habitat": "lake", "frequency": "common" },
-  { "id": 10, "french_name": "Rougegorge familier", "scientific_name": "Erithacus rubecula", "english_name": "European Robin", "habitat": "forest", "frequency": "common" },
-  { "id": 11, "french_name": "Hirondelle rustique", "scientific_name": "Hirundo rustica", "english_name": "Barn Swallow", "habitat": "grassland", "frequency": "common" },
-  { "id": 12, "french_name": "Goéland argenté", "scientific_name": "Larus argentatus", "english_name": "European Herring Gull", "habitat": "sea", "frequency": "common" },
-  { "id": 13, "french_name": "Foulque macroule", "scientific_name": "Fulica atra", "english_name": "Eurasian Coot", "habitat": "lake", "frequency": "common" },
-  { "id": 14, "french_name": "Grand Cormoran", "scientific_name": "Phalacrocorax carbo", "english_name": "Great Cormorant", "habitat": "sea", "frequency": "common" },
-  { "id": 15, "french_name": "Grand Corbeau", "scientific_name": "Corvus corax", "english_name": "Common Raven", "habitat": "forest", "frequency": "rare" },
-  { "id": 16, "french_name": "Mésange bleue", "scientific_name": "Cyanistes caeruleus", "english_name": "Eurasian Blue Tit", "habitat": "forest", "frequency": "common" },
-  { "id": 17, "french_name": "Roitelet huppé", "scientific_name": "Regulus regulus", "english_name": "Goldcrest", "habitat": "forest", "frequency": "common" },
-  { "id": 18, "french_name": "Échasse blanche", "scientific_name": "Himantopus himantopus", "english_name": "Black-winged Stilt", "habitat": "marsh", "frequency": "rare" },
-  { "id": 19, "french_name": "Milan royal", "scientific_name": "Milvus milvus", "english_name": "Red Kite", "habitat": "grassland", "frequency": "rare" },
-  { "id": 20, "french_name": "Grue cendrée", "scientific_name": "Grus grus", "english_name": "Common Crane", "habitat": "grassland", "frequency": "rare" },
-  { "id": 21, "french_name": "Cigogne blanche", "scientific_name": "Ciconia ciconia", "english_name": "White Stork", "habitat": "grassland", "frequency": "rare" },
-  { "id": 22, "french_name": "Geai des chênes", "scientific_name": "Garrulus glandarius", "english_name": "Eurasian Jay", "habitat": "forest", "frequency": "common" },
-  { "id": 23, "french_name": "Sittelle torchepot", "scientific_name": "Sitta europaea", "english_name": "Eurasian Nuthatch", "habitat": "forest", "frequency": "common" },
-  { "id": 24, "french_name": "Grive musicienne", "scientific_name": "Turdus philomelos", "english_name": "Song Thrush", "habitat": "forest", "frequency": "common" },
-  { "id": 25, "french_name": "Bouvreuil pivoine", "scientific_name": "Pyrrhula pyrrhula", "english_name": "Eurasian Bullfinch", "habitat": "forest", "frequency": "common" },
-  { "id": 26, "french_name": "Martin-pêcheur d'Europe", "scientific_name": "Alcedo atthis", "english_name": "Common Kingfisher", "habitat": "marsh", "frequency": "rare" },
-  { "id": 27, "french_name": "Martinet noir", "scientific_name": "Apus apus", "english_name": "Common Swift", "habitat": "city", "frequency": "common" },
-  { "id": 28, "french_name": "Courlis cendré", "scientific_name": "Numenius arquata", "english_name": "Eurasian Curlew", "habitat": "grassland", "frequency": "rare" },
-  { "id": 29, "french_name": "Huppe fasciée", "scientific_name": "Upupa epops", "english_name": "Eurasian Hoopoe", "habitat": "grassland", "frequency": "rare" },
-  { "id": 30, "french_name": "Loriot d'Europe", "scientific_name": "Oriolus oriolus", "english_name": "Eurasian Golden Oriole", "habitat": "forest", "frequency": "rare" },
-  { "id": 31, "french_name": "Flamant rose", "scientific_name": "Phoenicopterus roseus", "english_name": "Greater Flamingo", "habitat": "marsh", "frequency": "rare" },
-  { "id": 32, "french_name": "Avocette élégante", "scientific_name": "Recurvirostra avosetta", "english_name": "Pied Avocet", "habitat": "marsh", "frequency": "rare" },
-  { "id": 33, "french_name": "Pygargue à queue blanche", "scientific_name": "Haliaeetus albicilla", "english_name": "White-tailed Eagle", "habitat": "lake", "frequency": "very_rare" },
-  { "id": 34, "french_name": "Guêpier d'Europe", "scientific_name": "Merops apiaster", "english_name": "European Bee-eater", "habitat": "grassland", "frequency": "rare" },
-  { "id": 35, "french_name": "Chouette hulotte", "scientific_name": "Strix aluco", "english_name": "Tawny Owl", "habitat": "forest", "frequency": "common" },
-  { "id": 36, "french_name": "Pic noir", "scientific_name": "Dryocopus martius", "english_name": "Black Woodpecker", "habitat": "forest", "frequency": "rare" },
-  { "id": 37, "french_name": "Aigle royal", "scientific_name": "Aquila chrysaetos", "english_name": "Golden Eagle", "habitat": "grassland", "frequency": "very_rare" },
-  { "id": 38, "french_name": "Macareux moine", "scientific_name": "Fratercula arctica", "english_name": "Atlantic Puffin", "habitat": "sea", "frequency": "rare" },
-  { "id": 39, "french_name": "Chevêche d'Athéna", "scientific_name": "Athene noctua", "english_name": "Little Owl", "habitat": "grassland", "frequency": "rare" },
-  { "id": 40, "french_name": "Grimpereau des jardins", "scientific_name": "Certhia brachydactyla", "english_name": "Short-toed Treecreeper", "habitat": "forest", "frequency": "common" },
-  { "id": 41, "french_name": "Mésange charbonnière", "scientific_name": "Parus major", "english_name": "Great Tit", "habitat": "forest", "frequency": "common" },
-  { "id": 42, "french_name": "Pinson des arbres", "scientific_name": "Fringilla coelebs", "english_name": "Common Chaffinch", "habitat": "forest", "frequency": "common" },
-  { "id": 43, "french_name": "Bergeronnette grise", "scientific_name": "Motacilla alba", "english_name": "White Wagtail", "habitat": "city", "frequency": "common" },
-  { "id": 44, "french_name": "Étourneau sansonnet", "scientific_name": "Sturnus vulgaris", "english_name": "Common Starling", "habitat": "city", "frequency": "common" },
-  { "id": 45, "french_name": "Canard colvert", "scientific_name": "Anas platyrhynchos", "english_name": "Mallard", "habitat": "lake", "frequency": "common" },
-  { "id": 46, "french_name": "Buse variable", "scientific_name": "Buteo buteo", "english_name": "Common Buzzard", "habitat": "grassland", "frequency": "common" },
-  { "id": 47, "french_name": "Rougequeue noir", "scientific_name": "Phoenicurus ochruros", "english_name": "Black Redstart", "habitat": "city", "frequency": "common" },
-  { "id": 48, "french_name": "Tourterelle turque", "scientific_name": "Streptopelia decaocto", "english_name": "Eurasian Collared Dove", "habitat": "city", "frequency": "common" },
-  { "id": 49, "french_name": "Pic épeiche", "scientific_name": "Dendrocopos major", "english_name": "Great Spotted Woodpecker", "habitat": "forest", "frequency": "common" },
-  { "id": 50, "french_name": "Pic vert", "scientific_name": "Picus viridis", "english_name": "European Green Woodpecker", "habitat": "forest", "frequency": "common" },
-  { "id": 51, "french_name": "Pouillot véloce", "scientific_name": "Phylloscopus collybita", "english_name": "Common Chiffchaff", "habitat": "forest", "frequency": "common" },
-  { "id": 52, "french_name": "Pigeon biset", "scientific_name": "Columba livia", "english_name": "Rock Dove", "habitat": "city", "frequency": "common" }
+  {
+    "id": 1,
+    "english_name": "Eurasian Magpie",
+    "habitat": "city",
+    "birdname": "Pie bavarde",
+    "latinbirdname": "Pica pica",
+    "rarity": "common"
+  },
+  {
+    "id": 2,
+    "english_name": "European Goldfinch",
+    "habitat": "grassland",
+    "birdname": "Chardonneret élégant",
+    "latinbirdname": "Carduelis carduelis",
+    "rarity": "common"
+  },
+  {
+    "id": 3,
+    "english_name": "House Sparrow",
+    "habitat": "city",
+    "birdname": "Moineau domestique",
+    "latinbirdname": "Passer domesticus",
+    "rarity": "common"
+  },
+  {
+    "id": 4,
+    "english_name": "Eurasian Wren",
+    "habitat": "forest",
+    "birdname": "Troglodyte mignon",
+    "latinbirdname": "Troglodytes troglodytes",
+    "rarity": "common"
+  },
+  {
+    "id": 5,
+    "english_name": "Eurasian Eagle-Owl",
+    "habitat": "forest",
+    "birdname": "Grand-duc d'Europe",
+    "latinbirdname": "Bubo bubo",
+    "rarity": "rare"
+  },
+  {
+    "id": 6,
+    "english_name": "Grey Heron",
+    "habitat": "marsh",
+    "birdname": "Héron cendré",
+    "latinbirdname": "Ardea cinerea",
+    "rarity": "common"
+  },
+  {
+    "id": 7,
+    "english_name": "Common Blackbird",
+    "habitat": "city",
+    "birdname": "Merle noir",
+    "latinbirdname": "Turdus merula",
+    "rarity": "common"
+  },
+  {
+    "id": 8,
+    "english_name": "Black-headed Gull",
+    "habitat": "sea",
+    "birdname": "Mouette rieuse",
+    "latinbirdname": "Chroicocephalus ridibundus",
+    "rarity": "common"
+  },
+  {
+    "id": 9,
+    "english_name": "Mute Swan",
+    "habitat": "lake",
+    "birdname": "Cygne tuberculé",
+    "latinbirdname": "Cygnus olor",
+    "rarity": "common"
+  },
+  {
+    "id": 10,
+    "english_name": "European Robin",
+    "habitat": "forest",
+    "birdname": "Rougegorge familier",
+    "latinbirdname": "Erithacus rubecula",
+    "rarity": "common"
+  },
+  {
+    "id": 11,
+    "english_name": "Barn Swallow",
+    "habitat": "grassland",
+    "birdname": "Hirondelle rustique",
+    "latinbirdname": "Hirundo rustica",
+    "rarity": "common"
+  },
+  {
+    "id": 12,
+    "english_name": "European Herring Gull",
+    "habitat": "sea",
+    "birdname": "Goéland argenté",
+    "latinbirdname": "Larus argentatus",
+    "rarity": "common"
+  },
+  {
+    "id": 13,
+    "english_name": "Eurasian Coot",
+    "habitat": "lake",
+    "birdname": "Foulque macroule",
+    "latinbirdname": "Fulica atra",
+    "rarity": "common"
+  },
+  {
+    "id": 14,
+    "english_name": "Great Cormorant",
+    "habitat": "sea",
+    "birdname": "Grand Cormoran",
+    "latinbirdname": "Phalacrocorax carbo",
+    "rarity": "common"
+  },
+  {
+    "id": 15,
+    "english_name": "Common Raven",
+    "habitat": "forest",
+    "birdname": "Grand Corbeau",
+    "latinbirdname": "Corvus corax",
+    "rarity": "rare"
+  },
+  {
+    "id": 16,
+    "english_name": "Eurasian Blue Tit",
+    "habitat": "forest",
+    "birdname": "Mésange bleue",
+    "latinbirdname": "Cyanistes caeruleus",
+    "rarity": "common"
+  },
+  {
+    "id": 17,
+    "english_name": "Goldcrest",
+    "habitat": "forest",
+    "birdname": "Roitelet huppé",
+    "latinbirdname": "Regulus regulus",
+    "rarity": "common"
+  },
+  {
+    "id": 18,
+    "english_name": "Black-winged Stilt",
+    "habitat": "marsh",
+    "birdname": "Échasse blanche",
+    "latinbirdname": "Himantopus himantopus",
+    "rarity": "rare"
+  },
+  {
+    "id": 19,
+    "english_name": "Red Kite",
+    "habitat": "grassland",
+    "birdname": "Milan royal",
+    "latinbirdname": "Milvus milvus",
+    "rarity": "rare"
+  },
+  {
+    "id": 20,
+    "english_name": "Common Crane",
+    "habitat": "grassland",
+    "birdname": "Grue cendrée",
+    "latinbirdname": "Grus grus",
+    "rarity": "rare"
+  },
+  {
+    "id": 21,
+    "english_name": "White Stork",
+    "habitat": "grassland",
+    "birdname": "Cigogne blanche",
+    "latinbirdname": "Ciconia ciconia",
+    "rarity": "rare"
+  },
+  {
+    "id": 22,
+    "english_name": "Eurasian Jay",
+    "habitat": "forest",
+    "birdname": "Geai des chênes",
+    "latinbirdname": "Garrulus glandarius",
+    "rarity": "common"
+  },
+  {
+    "id": 23,
+    "english_name": "Eurasian Nuthatch",
+    "habitat": "forest",
+    "birdname": "Sittelle torchepot",
+    "latinbirdname": "Sitta europaea",
+    "rarity": "common"
+  },
+  {
+    "id": 24,
+    "english_name": "Song Thrush",
+    "habitat": "forest",
+    "birdname": "Grive musicienne",
+    "latinbirdname": "Turdus philomelos",
+    "rarity": "common"
+  },
+  {
+    "id": 25,
+    "english_name": "Eurasian Bullfinch",
+    "habitat": "forest",
+    "birdname": "Bouvreuil pivoine",
+    "latinbirdname": "Pyrrhula pyrrhula",
+    "rarity": "common"
+  },
+  {
+    "id": 26,
+    "english_name": "Common Kingfisher",
+    "habitat": "marsh",
+    "birdname": "Martin-pêcheur d'Europe",
+    "latinbirdname": "Alcedo atthis",
+    "rarity": "rare"
+  },
+  {
+    "id": 27,
+    "english_name": "Common Swift",
+    "habitat": "city",
+    "birdname": "Martinet noir",
+    "latinbirdname": "Apus apus",
+    "rarity": "common"
+  },
+  {
+    "id": 28,
+    "english_name": "Eurasian Curlew",
+    "habitat": "grassland",
+    "birdname": "Courlis cendré",
+    "latinbirdname": "Numenius arquata",
+    "rarity": "rare"
+  },
+  {
+    "id": 29,
+    "english_name": "Eurasian Hoopoe",
+    "habitat": "grassland",
+    "birdname": "Huppe fasciée",
+    "latinbirdname": "Upupa epops",
+    "rarity": "rare"
+  },
+  {
+    "id": 30,
+    "english_name": "Eurasian Golden Oriole",
+    "habitat": "forest",
+    "birdname": "Loriot d'Europe",
+    "latinbirdname": "Oriolus oriolus",
+    "rarity": "rare"
+  },
+  {
+    "id": 31,
+    "english_name": "Greater Flamingo",
+    "habitat": "marsh",
+    "birdname": "Flamant rose",
+    "latinbirdname": "Phoenicopterus roseus",
+    "rarity": "rare"
+  },
+  {
+    "id": 32,
+    "english_name": "Pied Avocet",
+    "habitat": "marsh",
+    "birdname": "Avocette élégante",
+    "latinbirdname": "Recurvirostra avosetta",
+    "rarity": "rare"
+  },
+  {
+    "id": 33,
+    "english_name": "White-tailed Eagle",
+    "habitat": "lake",
+    "birdname": "Pygargue à queue blanche",
+    "latinbirdname": "Haliaeetus albicilla",
+    "rarity": "very_rare"
+  },
+  {
+    "id": 34,
+    "english_name": "European Bee-eater",
+    "habitat": "grassland",
+    "birdname": "Guêpier d'Europe",
+    "latinbirdname": "Merops apiaster",
+    "rarity": "rare"
+  },
+  {
+    "id": 35,
+    "english_name": "Tawny Owl",
+    "habitat": "forest",
+    "birdname": "Chouette hulotte",
+    "latinbirdname": "Strix aluco",
+    "rarity": "common"
+  },
+  {
+    "id": 36,
+    "english_name": "Black Woodpecker",
+    "habitat": "forest",
+    "birdname": "Pic noir",
+    "latinbirdname": "Dryocopus martius",
+    "rarity": "rare"
+  },
+  {
+    "id": 37,
+    "english_name": "Golden Eagle",
+    "habitat": "grassland",
+    "birdname": "Aigle royal",
+    "latinbirdname": "Aquila chrysaetos",
+    "rarity": "very_rare"
+  },
+  {
+    "id": 38,
+    "english_name": "Atlantic Puffin",
+    "habitat": "sea",
+    "birdname": "Macareux moine",
+    "latinbirdname": "Fratercula arctica",
+    "rarity": "rare"
+  },
+  {
+    "id": 39,
+    "english_name": "Little Owl",
+    "habitat": "grassland",
+    "birdname": "Chevêche d'Athéna",
+    "latinbirdname": "Athene noctua",
+    "rarity": "rare"
+  },
+  {
+    "id": 40,
+    "english_name": "Short-toed Treecreeper",
+    "habitat": "forest",
+    "birdname": "Grimpereau des jardins",
+    "latinbirdname": "Certhia brachydactyla",
+    "rarity": "common"
+  },
+  {
+    "id": 41,
+    "english_name": "Great Tit",
+    "habitat": "forest",
+    "birdname": "Mésange charbonnière",
+    "latinbirdname": "Parus major",
+    "rarity": "common"
+  },
+  {
+    "id": 42,
+    "english_name": "Common Chaffinch",
+    "habitat": "forest",
+    "birdname": "Pinson des arbres",
+    "latinbirdname": "Fringilla coelebs",
+    "rarity": "common"
+  },
+  {
+    "id": 43,
+    "english_name": "White Wagtail",
+    "habitat": "city",
+    "birdname": "Bergeronnette grise",
+    "latinbirdname": "Motacilla alba",
+    "rarity": "common"
+  },
+  {
+    "id": 44,
+    "english_name": "Common Starling",
+    "habitat": "city",
+    "birdname": "Étourneau sansonnet",
+    "latinbirdname": "Sturnus vulgaris",
+    "rarity": "common"
+  },
+  {
+    "id": 45,
+    "english_name": "Mallard",
+    "habitat": "lake",
+    "birdname": "Canard colvert",
+    "latinbirdname": "Anas platyrhynchos",
+    "rarity": "common"
+  },
+  {
+    "id": 46,
+    "english_name": "Common Buzzard",
+    "habitat": "grassland",
+    "birdname": "Buse variable",
+    "latinbirdname": "Buteo buteo",
+    "rarity": "common"
+  },
+  {
+    "id": 47,
+    "english_name": "Black Redstart",
+    "habitat": "city",
+    "birdname": "Rougequeue noir",
+    "latinbirdname": "Phoenicurus ochruros",
+    "rarity": "common"
+  },
+  {
+    "id": 48,
+    "english_name": "Eurasian Collared Dove",
+    "habitat": "city",
+    "birdname": "Tourterelle turque",
+    "latinbirdname": "Streptopelia decaocto",
+    "rarity": "common"
+  },
+  {
+    "id": 49,
+    "english_name": "Great Spotted Woodpecker",
+    "habitat": "forest",
+    "birdname": "Pic épeiche",
+    "latinbirdname": "Dendrocopos major",
+    "rarity": "common"
+  },
+  {
+    "id": 50,
+    "english_name": "European Green Woodpecker",
+    "habitat": "forest",
+    "birdname": "Pic vert",
+    "latinbirdname": "Picus viridis",
+    "rarity": "common"
+  },
+  {
+    "id": 51,
+    "english_name": "Common Chiffchaff",
+    "habitat": "forest",
+    "birdname": "Pouillot véloce",
+    "latinbirdname": "Phylloscopus collybita",
+    "rarity": "common"
+  },
+  {
+    "id": 52,
+    "english_name": "Rock Dove",
+    "habitat": "city",
+    "birdname": "Pigeon biset",
+    "latinbirdname": "Columba livia",
+    "rarity": "common"
+  }
 ]

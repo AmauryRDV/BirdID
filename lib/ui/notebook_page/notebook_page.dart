@@ -3,6 +3,7 @@ import 'package:birdid/ui/scan_page/scan_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/notebook_page/detail_view.dart';
 import 'package:birdid/core/app_colors.dart';
@@ -202,6 +203,10 @@ class NotebookPage extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+
+            // Sync button (visible uniquement si connecté)
+            _SyncButton(viewModel: viewModel),
             const SizedBox(width: 8),
 
             // View toggle
@@ -607,6 +612,122 @@ class _ViewToggleButton extends StatelessWidget {
         ),
         child: Icon(icon, size: 20, color: Colors.blue.shade700),
       ),
+    );
+  }
+}
+
+// ── Sync button ───────────────────────────────────────────────────────────────
+
+class _SyncButton extends StatelessWidget {
+  final NotebookViewModel viewModel;
+
+  const _SyncButton({required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+    if (auth.status != AuthStatus.authenticated || auth.token == null) {
+      return const SizedBox.shrink();
+    }
+
+    return StreamBuilder<int>(
+      stream: viewModel.unsyncedCountStream,
+      builder: (context, snapshot) {
+        final unsyncedCount = snapshot.data ?? 0;
+        final isSyncing = viewModel.syncStatus == SyncStatus.syncing;
+        final isSuccess = viewModel.syncStatus == SyncStatus.success;
+        final isError = viewModel.syncStatus == SyncStatus.error;
+
+        Color iconColor;
+        IconData icon;
+        if (isSuccess) {
+          iconColor = Colors.green.shade600;
+          icon = Icons.cloud_done_outlined;
+        } else if (isError) {
+          iconColor = Colors.red.shade600;
+          icon = Icons.cloud_off_outlined;
+        } else if (unsyncedCount > 0) {
+          iconColor = Colors.blue.shade700;
+          icon = Icons.cloud_upload_outlined;
+        } else {
+          iconColor = Colors.grey.shade400;
+          icon = Icons.cloud_done_outlined;
+        }
+
+        return GestureDetector(
+          onTap: isSyncing
+              ? null
+              : () async {
+                  await viewModel.sync(auth.token!);
+                  if (!context.mounted) return;
+                  final result = viewModel.lastSyncResult;
+                  if (result == null) return;
+                  final msg = result.failed == 0
+                      ? '${result.succeeded} observation(s) synchronisée(s) ✓'
+                      : '${result.succeeded} synchronisée(s), ${result.failed} erreur(s)';
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(msg),
+                      backgroundColor: result.failed == 0
+                          ? Colors.green.shade700
+                          : Colors.orange.shade700,
+                      duration: const Duration(seconds: 3),
+                    ),
+                  );
+                },
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1))
+                  ],
+                ),
+                child: isSyncing
+                    ? Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.blue.shade600,
+                        ),
+                      )
+                    : Icon(icon, size: 20, color: iconColor),
+              ),
+              if (unsyncedCount > 0 && !isSyncing && !isSuccess)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    width: 17,
+                    height: 17,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        unsyncedCount > 9 ? '9+' : '$unsyncedCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

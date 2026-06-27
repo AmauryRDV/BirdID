@@ -151,7 +151,7 @@ class ObservationCreationPage extends StatelessWidget {
           children: [
             Center(
               child: Text(
-                birdData['french_name'],
+                birdData['birdname'],
                 style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,

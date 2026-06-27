@@ -121,7 +121,7 @@ class AuthViewModel extends ChangeNotifier {
     try {
       final response = await _dio.put(
         '/users/$_userId/password',
-        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+        data: {'oldPassword': currentPassword, 'newPassword': newPassword},
         options: Options(headers: {'Authorization': 'Bearer $_token'}),
       );
       if (response.statusCode == 200) return null;

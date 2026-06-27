@@ -21,11 +21,11 @@ class BirdModel {
   factory BirdModel.fromJson(Map<String, dynamic> json) {
     return BirdModel(
       id: json['id'],
-      birdName: json['french_name'],
-      latinBirdName: json['scientific_name'],
+      birdName: json['birdname'],
+      latinBirdName: json['latinbirdname'],
       media: json['media'],
       funfact: json['funfact'],
-      rarity: json['frequency'],
+      rarity: json['rarity'],
       habitat: json['habitat'],
     );
   }
@@ -33,11 +33,11 @@ class BirdModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'french_name': birdName,
-      'scientific_name': latinBirdName,
+      'birdname': birdName,
+      'latinbirdname': latinBirdName,
       'media': media,
       'funfact': funfact,
-      'frequency': rarity,
+      'rarity': rarity,
       'habitat': habitat,
     };
   }

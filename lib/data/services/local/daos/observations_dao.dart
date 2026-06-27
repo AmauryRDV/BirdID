@@ -87,4 +87,28 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteObservation(int id) =>
       (delete(observations)..where((t) => t.id.equals(id))).go();
+
+  Future<List<Observation>> getUnsyncedObservations() =>
+      (select(observations)..where((t) => t.isSynced.equals(false))).get();
+
+  Stream<int> watchUnsyncedCount() {
+    final query = selectOnly(observations)
+      ..addColumns([observations.id.count()])
+      ..where(observations.isSynced.equals(false));
+    return query.watchSingle().map((row) => row.read(observations.id.count()) ?? 0);
+  }
+
+  Future<void> markAsSynced(int localId, int remoteId, String clientId) =>
+      (update(observations)..where((t) => t.id.equals(localId))).write(
+        ObservationsCompanion(
+          isSynced: const Value(true),
+          remoteId: Value(remoteId),
+          clientId: Value(clientId),
+        ),
+      );
+
+  Future<void> saveClientId(int localId, String clientId) =>
+      (update(observations)..where((t) => t.id.equals(localId))).write(
+        ObservationsCompanion(clientId: Value(clientId)),
+      );
 }

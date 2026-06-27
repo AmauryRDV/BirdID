@@ -33,9 +33,9 @@ class DatabaseSeeder {
               database.birds,
               BirdsCompanion(
                 id: Value(row['id']),
-                birdName: Value(row['french_name']),
-                latinBirdName: Value(row['scientific_name']),
-                rarity: Value(row['frequency']),
+                birdName: Value(row['birdname']),
+                latinBirdName: Value(row['latinbirdname']),
+                rarity: Value(row['rarity']),
                 habitat: Value(row['habitat']),
                 funfact: Value(row['funfact']??""),
                 media: const Value(null),

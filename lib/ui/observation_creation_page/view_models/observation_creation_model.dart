@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../data/services/local/app_database.dart';
 import '../../../data/repositories/observation_repository.dart';
@@ -109,8 +110,8 @@ class ObservationCreationViewModel extends ChangeNotifier {
       final companion = ObservationsCompanion(
         birdId: drift.Value(birdData['id']),
         userId: drift.Value(0),
-        birdName: drift.Value(birdData['french_name']),
-        latinBirdName: drift.Value(birdData['scientific_name']),
+        birdName: drift.Value(birdData['birdname']),
+        latinBirdName: drift.Value(birdData['latinbirdname']),
         media: drift.Value(imageFilePath),
         note: drift.Value(_note),
         date: drift.Value(_selectedDate),
@@ -120,12 +121,14 @@ class ObservationCreationViewModel extends ChangeNotifier {
         longitude: drift.Value(_longitude),
         size: drift.Value(_selectedSize),
         gender: drift.Value(_selectedGender),
+        clientId: drift.Value(const Uuid().v4()),
+        isSynced: const drift.Value(false),
       );
 
       await _repository.insertObservation(companion);
 
       final ptsBefore = await _achievementService.getUserPoints(0);
-      await _achievementService.addPointsForObservation(0, birdData['frequency']?.toString());
+      await _achievementService.addPointsForObservation(0, birdData['rarity']?.toString());
       await _achievementService.updateAchievements(0);
       final ptsAfter = await _achievementService.getUserPoints(0);
 

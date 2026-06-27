@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/data/services/remote/observation_sync_service.dart';
 import 'package:drift/drift.dart' as drift;
+
+enum SyncStatus { idle, syncing, success, error }
 
 class NotebookViewModel extends ChangeNotifier {
   final AppDatabase _database;
@@ -10,6 +13,37 @@ class NotebookViewModel extends ChangeNotifier {
 
   Observation? _selectedObservation;
   Observation? get selectedObservation => _selectedObservation;
+
+  SyncStatus _syncStatus = SyncStatus.idle;
+  SyncStatus get syncStatus => _syncStatus;
+
+  SyncResult? _lastSyncResult;
+  SyncResult? get lastSyncResult => _lastSyncResult;
+
+  Stream<int> get unsyncedCountStream =>
+      _database.observationsDao.watchUnsyncedCount();
+
+  Future<void> sync(String token) async {
+    if (_syncStatus == SyncStatus.syncing) return;
+    _syncStatus = SyncStatus.syncing;
+    notifyListeners();
+
+    try {
+      final service = ObservationSyncService(_database, token);
+      _lastSyncResult = await service.syncAll();
+      _syncStatus = _lastSyncResult!.failed > 0 ? SyncStatus.error : SyncStatus.success;
+    } catch (e) {
+      debugPrint('Erreur sync: $e');
+      _syncStatus = SyncStatus.error;
+    }
+
+    notifyListeners();
+
+    // Repasse en idle après 3 secondes pour réinitialiser l'icône
+    await Future.delayed(const Duration(seconds: 3));
+    _syncStatus = SyncStatus.idle;
+    notifyListeners();
+  }
 
   bool _isEditing = false;
   bool get isEditing => _isEditing;

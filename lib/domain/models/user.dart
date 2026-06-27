@@ -3,7 +3,7 @@ class User {
   final String userName;
   final String? email;
   final String? password;
-  final String? note;
+  final String? notes;
   final int points;
   final String? avatar;
 
@@ -12,7 +12,7 @@ class User {
     required this.userName,
     this.email,
     this.password,
-    this.note,
+    this.notes,
     required this.points,
     this.avatar,
   });

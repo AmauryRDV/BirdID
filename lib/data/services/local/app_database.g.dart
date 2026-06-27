@@ -1081,6 +1081,43 @@ class $ObservationsTable extends Observations
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1100,6 +1137,9 @@ class $ObservationsTable extends Observations
     gender,
     localisationConfidentiality,
     photoConfidentiality,
+    clientId,
+    remoteId,
+    isSynced,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1235,6 +1275,24 @@ class $ObservationsTable extends Observations
         ),
       );
     }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
     return context;
   }
 
@@ -1312,6 +1370,18 @@ class $ObservationsTable extends Observations
         DriftSqlType.bool,
         data['${effectivePrefix}photo_confidentiality'],
       )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      ),
+      isSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_synced'],
+      )!,
     );
   }
 
@@ -1339,6 +1409,9 @@ class Observation extends DataClass implements Insertable<Observation> {
   final String? gender;
   final bool localisationConfidentiality;
   final bool photoConfidentiality;
+  final String? clientId;
+  final int? remoteId;
+  final bool isSynced;
   const Observation({
     required this.id,
     required this.birdId,
@@ -1357,6 +1430,9 @@ class Observation extends DataClass implements Insertable<Observation> {
     this.gender,
     required this.localisationConfidentiality,
     required this.photoConfidentiality,
+    this.clientId,
+    this.remoteId,
+    required this.isSynced,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1394,6 +1470,13 @@ class Observation extends DataClass implements Insertable<Observation> {
       localisationConfidentiality,
     );
     map['photo_confidentiality'] = Variable<bool>(photoConfidentiality);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<int>(remoteId);
+    }
+    map['is_synced'] = Variable<bool>(isSynced);
     return map;
   }
 
@@ -1426,6 +1509,13 @@ class Observation extends DataClass implements Insertable<Observation> {
           : Value(gender),
       localisationConfidentiality: Value(localisationConfidentiality),
       photoConfidentiality: Value(photoConfidentiality),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      isSynced: Value(isSynced),
     );
   }
 
@@ -1456,6 +1546,9 @@ class Observation extends DataClass implements Insertable<Observation> {
       photoConfidentiality: serializer.fromJson<bool>(
         json['photoConfidentiality'],
       ),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      remoteId: serializer.fromJson<int?>(json['remoteId']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
     );
   }
   @override
@@ -1481,6 +1574,9 @@ class Observation extends DataClass implements Insertable<Observation> {
         localisationConfidentiality,
       ),
       'photoConfidentiality': serializer.toJson<bool>(photoConfidentiality),
+      'clientId': serializer.toJson<String?>(clientId),
+      'remoteId': serializer.toJson<int?>(remoteId),
+      'isSynced': serializer.toJson<bool>(isSynced),
     };
   }
 
@@ -1502,6 +1598,9 @@ class Observation extends DataClass implements Insertable<Observation> {
     Value<String?> gender = const Value.absent(),
     bool? localisationConfidentiality,
     bool? photoConfidentiality,
+    Value<String?> clientId = const Value.absent(),
+    Value<int?> remoteId = const Value.absent(),
+    bool? isSynced,
   }) => Observation(
     id: id ?? this.id,
     birdId: birdId ?? this.birdId,
@@ -1521,6 +1620,9 @@ class Observation extends DataClass implements Insertable<Observation> {
     localisationConfidentiality:
         localisationConfidentiality ?? this.localisationConfidentiality,
     photoConfidentiality: photoConfidentiality ?? this.photoConfidentiality,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    isSynced: isSynced ?? this.isSynced,
   );
   Observation copyWithCompanion(ObservationsCompanion data) {
     return Observation(
@@ -1551,6 +1653,9 @@ class Observation extends DataClass implements Insertable<Observation> {
       photoConfidentiality: data.photoConfidentiality.present
           ? data.photoConfidentiality.value
           : this.photoConfidentiality,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
     );
   }
 
@@ -1573,7 +1678,10 @@ class Observation extends DataClass implements Insertable<Observation> {
           ..write('size: $size, ')
           ..write('gender: $gender, ')
           ..write('localisationConfidentiality: $localisationConfidentiality, ')
-          ..write('photoConfidentiality: $photoConfidentiality')
+          ..write('photoConfidentiality: $photoConfidentiality, ')
+          ..write('clientId: $clientId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('isSynced: $isSynced')
           ..write(')'))
         .toString();
   }
@@ -1597,6 +1705,9 @@ class Observation extends DataClass implements Insertable<Observation> {
     gender,
     localisationConfidentiality,
     photoConfidentiality,
+    clientId,
+    remoteId,
+    isSynced,
   );
   @override
   bool operator ==(Object other) =>
@@ -1619,7 +1730,10 @@ class Observation extends DataClass implements Insertable<Observation> {
           other.gender == this.gender &&
           other.localisationConfidentiality ==
               this.localisationConfidentiality &&
-          other.photoConfidentiality == this.photoConfidentiality);
+          other.photoConfidentiality == this.photoConfidentiality &&
+          other.clientId == this.clientId &&
+          other.remoteId == this.remoteId &&
+          other.isSynced == this.isSynced);
 }
 
 class ObservationsCompanion extends UpdateCompanion<Observation> {
@@ -1640,6 +1754,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
   final Value<String?> gender;
   final Value<bool> localisationConfidentiality;
   final Value<bool> photoConfidentiality;
+  final Value<String?> clientId;
+  final Value<int?> remoteId;
+  final Value<bool> isSynced;
   const ObservationsCompanion({
     this.id = const Value.absent(),
     this.birdId = const Value.absent(),
@@ -1658,6 +1775,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     this.gender = const Value.absent(),
     this.localisationConfidentiality = const Value.absent(),
     this.photoConfidentiality = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.isSynced = const Value.absent(),
   });
   ObservationsCompanion.insert({
     this.id = const Value.absent(),
@@ -1677,6 +1797,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     this.gender = const Value.absent(),
     this.localisationConfidentiality = const Value.absent(),
     this.photoConfidentiality = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.isSynced = const Value.absent(),
   }) : birdId = Value(birdId),
        userId = Value(userId),
        birdName = Value(birdName),
@@ -1702,6 +1825,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     Expression<String>? gender,
     Expression<bool>? localisationConfidentiality,
     Expression<bool>? photoConfidentiality,
+    Expression<String>? clientId,
+    Expression<int>? remoteId,
+    Expression<bool>? isSynced,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1723,6 +1849,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
         'localisation_confidentiality': localisationConfidentiality,
       if (photoConfidentiality != null)
         'photo_confidentiality': photoConfidentiality,
+      if (clientId != null) 'client_id': clientId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (isSynced != null) 'is_synced': isSynced,
     });
   }
 
@@ -1744,6 +1873,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     Value<String?>? gender,
     Value<bool>? localisationConfidentiality,
     Value<bool>? photoConfidentiality,
+    Value<String?>? clientId,
+    Value<int?>? remoteId,
+    Value<bool>? isSynced,
   }) {
     return ObservationsCompanion(
       id: id ?? this.id,
@@ -1764,6 +1896,9 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
       localisationConfidentiality:
           localisationConfidentiality ?? this.localisationConfidentiality,
       photoConfidentiality: photoConfidentiality ?? this.photoConfidentiality,
+      clientId: clientId ?? this.clientId,
+      remoteId: remoteId ?? this.remoteId,
+      isSynced: isSynced ?? this.isSynced,
     );
   }
 
@@ -1823,6 +1958,15 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
     if (photoConfidentiality.present) {
       map['photo_confidentiality'] = Variable<bool>(photoConfidentiality.value);
     }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
     return map;
   }
 
@@ -1845,7 +1989,10 @@ class ObservationsCompanion extends UpdateCompanion<Observation> {
           ..write('size: $size, ')
           ..write('gender: $gender, ')
           ..write('localisationConfidentiality: $localisationConfidentiality, ')
-          ..write('photoConfidentiality: $photoConfidentiality')
+          ..write('photoConfidentiality: $photoConfidentiality, ')
+          ..write('clientId: $clientId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('isSynced: $isSynced')
           ..write(')'))
         .toString();
   }
@@ -3498,6 +3645,9 @@ typedef $$ObservationsTableCreateCompanionBuilder =
       Value<String?> gender,
       Value<bool> localisationConfidentiality,
       Value<bool> photoConfidentiality,
+      Value<String?> clientId,
+      Value<int?> remoteId,
+      Value<bool> isSynced,
     });
 typedef $$ObservationsTableUpdateCompanionBuilder =
     ObservationsCompanion Function({
@@ -3518,6 +3668,9 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
       Value<String?> gender,
       Value<bool> localisationConfidentiality,
       Value<bool> photoConfidentiality,
+      Value<String?> clientId,
+      Value<int?> remoteId,
+      Value<bool> isSynced,
     });
 
 final class $$ObservationsTableReferences
@@ -3642,6 +3795,21 @@ class $$ObservationsTableFilterComposer
 
   ColumnFilters<bool> get photoConfidentiality => $composableBuilder(
     column: $table.photoConfidentiality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3776,6 +3944,21 @@ class $$ObservationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BirdsTableOrderingComposer get birdId {
     final $$BirdsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3887,6 +4070,15 @@ class $$ObservationsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
   $$BirdsTableAnnotationComposer get birdId {
     final $$BirdsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -3979,6 +4171,9 @@ class $$ObservationsTableTableManager
                 Value<String?> gender = const Value.absent(),
                 Value<bool> localisationConfidentiality = const Value.absent(),
                 Value<bool> photoConfidentiality = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
               }) => ObservationsCompanion(
                 id: id,
                 birdId: birdId,
@@ -3997,6 +4192,9 @@ class $$ObservationsTableTableManager
                 gender: gender,
                 localisationConfidentiality: localisationConfidentiality,
                 photoConfidentiality: photoConfidentiality,
+                clientId: clientId,
+                remoteId: remoteId,
+                isSynced: isSynced,
               ),
           createCompanionCallback:
               ({
@@ -4017,6 +4215,9 @@ class $$ObservationsTableTableManager
                 Value<String?> gender = const Value.absent(),
                 Value<bool> localisationConfidentiality = const Value.absent(),
                 Value<bool> photoConfidentiality = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<int?> remoteId = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
               }) => ObservationsCompanion.insert(
                 id: id,
                 birdId: birdId,
@@ -4035,6 +4236,9 @@ class $$ObservationsTableTableManager
                 gender: gender,
                 localisationConfidentiality: localisationConfidentiality,
                 photoConfidentiality: photoConfidentiality,
+                clientId: clientId,
+                remoteId: remoteId,
+                isSynced: isSynced,
               ),
           withReferenceMapper: (p0) => p0
               .map(
