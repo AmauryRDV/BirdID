@@ -8,10 +8,10 @@ class UserAchievements extends Table {
   IntColumn get userId => integer().named('user_id').references(Users, #id)();
   IntColumn get achievementId => integer().named('achievement_id').references(Achievements, #id)();
 
+  IntColumn get currentProgress => integer().named('current_progress').withDefault(const Constant(0))();
   BoolColumn get unlocked => boolean().withDefault(const Constant(false))();
   DateTimeColumn get unlockDate => dateTime().nullable()();
 
   @override
-  Set<Column> get uniqueKeys => {{userId, achievementId},
-  };
+  List<Set<Column>> get uniqueKeys => [{userId, achievementId}];
 }

@@ -1,86 +1,62 @@
+import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
+import 'package:birdid/ui/home_page.dart';
+import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
+import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
+import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
+import 'package:birdid/ui/achievement_page/view_models/achievements_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'data/repositories/bird_repository.dart';
+import 'data/services/local/database_seeder.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final database = AppDatabase();
+
+  try {
+    final seeder = DatabaseSeeder(database);
+    await seeder.databaseSeeder();
+  } catch (e) {
+    print("Erreur lors du seeding: $e");
+  }
+
+  runApp(
+    Provider<AppDatabase>(
+      create: (context) => database,
+      dispose: (context, db) => db.close(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
+    final database = Provider.of<AppDatabase>(context, listen: false);
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-
-    return Scaffold(
-      appBar: AppBar(
-
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => ScanViewModel()),
+        ChangeNotifierProvider(create: (_) => NotebookViewModel(database)),
+        ChangeNotifierProvider(create: (context) => MapViewModel(context.read<AppDatabase>())),
+        ChangeNotifierProvider(create: (context) => AchievementsViewModel(context.read<AppDatabase>())),
+        Provider<AppDatabase>(create: (context) => database),
+        Provider<BirdRepository>(create: (context) => BirdRepository(database)),
+      ],
+      child: MaterialApp(
+        title: 'BirdId',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primaryColor: const Color(0xFF4A89BF),
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+          useMaterial3: true,
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        home: BottomNavBar(),
       ),
     );
   }
