@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:provider/provider.dart';
+import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/domain/models/bird.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -61,8 +62,29 @@ class _DetailViewState extends State<DetailView> {
               child: const Text("ANNULER")),
           TextButton(
             onPressed: () async {
-              await viewModel.deleteObservation(widget.observation.id);
-              if (mounted) Navigator.of(ctx).pop();
+              final auth = context.read<AuthViewModel>();
+              final token = auth.status == AuthStatus.authenticated
+                  ? auth.token
+                  : null;
+              final remoteId = widget.observation.remoteId;
+
+              Navigator.of(ctx).pop();
+
+              final ok = await viewModel.deleteObservation(
+                widget.observation.id,
+                token: token,
+                remoteId: remoteId,
+              );
+
+              if (!ok && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                        "Impossible de supprimer l'observation en ligne. Réessayez."),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
             },
             child: Text("SUPPRIMER",
                 style: TextStyle(color: Colors.red.shade700)),
@@ -444,8 +466,11 @@ class _DetailViewState extends State<DetailView> {
                     onTap: () async {
                       if (isEditing) {
                         viewModel.setEditNote(_noteController.text);
-                        final ok =
-                            await viewModel.updateObservation();
+                        final auth = context.read<AuthViewModel>();
+                        final token = auth.status == AuthStatus.authenticated
+                            ? auth.token
+                            : null;
+                        final ok = await viewModel.updateObservation(token: token);
                         if (!ok && mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

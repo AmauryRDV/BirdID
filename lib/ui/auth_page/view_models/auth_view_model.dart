@@ -44,6 +44,33 @@ class AuthViewModel extends ChangeNotifier {
       _status = AuthStatus.authenticated;
       notifyListeners();
       developer.log('Session restaurée: $_userName (id: $_userId)');
+      await refreshAccessToken();
+    }
+  }
+
+  Future<bool> refreshAccessToken() async {
+    final refreshToken = await _storageService.getRefreshToken();
+    if (refreshToken == null) return false;
+    try {
+      final response = await _dio.post('/refresh', data: {'refreshToken': refreshToken});
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final newToken = data['token']?.toString();
+        final newRefreshToken = data['refreshToken']?.toString();
+        if (newToken != null && newRefreshToken != null) {
+          _token = newToken;
+          await _storageService.updateTokens(newToken, newRefreshToken);
+          notifyListeners();
+          developer.log('Token rafraîchi');
+          return true;
+        }
+      }
+      // Refresh token expired → déconnexion
+      await signOut();
+      return false;
+    } catch (e) {
+      developer.log('Erreur refresh token: $e');
+      return false;
     }
   }
 

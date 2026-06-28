@@ -104,6 +104,40 @@ class ObservationSyncService {
     return SyncResult(succeeded: succeeded, failed: failed, skipped: skipped);
   }
 
+  Future<bool> updateRemote(
+    int remoteId, {
+    String? note,
+    String? size,
+    String? gender,
+    double? latitude,
+    double? longitude,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        if (note != null && note.isNotEmpty) 'note': note,
+        if (size != null) 'size': _mapSize(size),
+        if (gender != null) 'gender': _mapGender(gender),
+        if (latitude != null) 'latitude': latitude.toString(),
+        if (longitude != null) 'longitude': longitude.toString(),
+      });
+      final response = await _dio.put('/observations/$remoteId', data: formData);
+      return response.statusCode != null && response.statusCode! < 300;
+    } on DioException catch (e) {
+      debugPrint('Sync: erreur update distante $remoteId: ${e.message}');
+      return false;
+    }
+  }
+
+  Future<bool> deleteRemote(int remoteId) async {
+    try {
+      final response = await _dio.delete('/observations/$remoteId');
+      return response.statusCode != null && response.statusCode! < 300;
+    } on DioException catch (e) {
+      debugPrint('Sync: erreur suppression distante $remoteId: ${e.message}');
+      return false;
+    }
+  }
+
   Future<void> _syncPoints(int remoteUserId) async {
     try {
       final localUser = await _database.usersDao.getUser(0);
