@@ -1,5 +1,3 @@
-import 'package:flutter_test/flutter_test.dart';
-
 // Import individual test files
 import './users_test.dart' as users_test;
 import './birds_test.dart' as birds_test;
