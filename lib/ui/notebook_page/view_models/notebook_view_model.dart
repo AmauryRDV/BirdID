@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/data/services/remote/observation_sync_service.dart';
 import 'package:drift/drift.dart' as drift;
+
+enum SyncStatus { idle, syncing, success, error }
 
 class NotebookViewModel extends ChangeNotifier {
   final AppDatabase _database;
@@ -11,6 +14,37 @@ class NotebookViewModel extends ChangeNotifier {
   Observation? _selectedObservation;
   Observation? get selectedObservation => _selectedObservation;
 
+  SyncStatus _syncStatus = SyncStatus.idle;
+  SyncStatus get syncStatus => _syncStatus;
+
+  SyncResult? _lastSyncResult;
+  SyncResult? get lastSyncResult => _lastSyncResult;
+
+  Stream<int> get unsyncedCountStream =>
+      _database.observationsDao.watchUnsyncedCount();
+
+  Future<void> sync(String token, int userId) async {
+    if (_syncStatus == SyncStatus.syncing) return;
+    _syncStatus = SyncStatus.syncing;
+    notifyListeners();
+
+    try {
+      final service = ObservationSyncService(_database, token);
+      _lastSyncResult = await service.syncAll(remoteUserId: userId);
+      _syncStatus = _lastSyncResult!.failed > 0 ? SyncStatus.error : SyncStatus.success;
+    } catch (e) {
+      debugPrint('Erreur sync: $e');
+      _syncStatus = SyncStatus.error;
+    }
+
+    notifyListeners();
+
+    // Repasse en idle après 3 secondes pour réinitialiser l'icône
+    await Future.delayed(const Duration(seconds: 3));
+    _syncStatus = SyncStatus.idle;
+    notifyListeners();
+  }
+
   bool _isEditing = false;
   bool get isEditing => _isEditing;
 
@@ -19,6 +53,13 @@ class NotebookViewModel extends ChangeNotifier {
 
   void toggleSortOrder() {
     _isAscending = !_isAscending;
+    notifyListeners();
+  }
+
+  bool _isGridView = true;
+  bool get isGridView => _isGridView;
+  void toggleViewMode() {
+    _isGridView = !_isGridView;
     notifyListeners();
   }
 
@@ -105,7 +146,7 @@ class NotebookViewModel extends ChangeNotifier {
 
     Map<String, List<Observation>> grouped = {};
     for (var obs in sortedList) {
-      String dateKey = DateFormat('dd/MM/yyyy').format(obs.date);
+      String dateKey = DateFormat('yyyy-MM-dd').format(obs.date);
 
       if (grouped[dateKey] == null) {
         grouped[dateKey] = [];
@@ -115,16 +156,22 @@ class NotebookViewModel extends ChangeNotifier {
     return grouped;
   }
 
-  Future<void> deleteObservation(int id) async {
-    await _database.observationsDao.deleteObservation(id);
-    if (_selectedObservation?.id == id) {
+  Future<bool> deleteObservation(int localId, {String? token, int? remoteId}) async {
+    if (token != null && remoteId != null) {
+      final service = ObservationSyncService(_database, token);
+      final ok = await service.deleteRemote(remoteId);
+      if (!ok) return false;
+    }
+    await _database.observationsDao.deleteObservation(localId);
+    if (_selectedObservation?.id == localId) {
       _selectedObservation = null;
       _isEditing = false;
     }
     notifyListeners();
+    return true;
   }
 
-  Future<bool> updateObservation() async {
+  Future<bool> updateObservation({String? token}) async {
     if (_selectedObservation == null) return false;
 
     try {
@@ -139,12 +186,25 @@ class NotebookViewModel extends ChangeNotifier {
       );
 
       await (_database.update(_database.observations)..where((t) => t.id.equals(_selectedObservation!.id))).write(companion);
-      
+
+      final remoteId = _selectedObservation!.remoteId;
+      if (token != null && remoteId != null) {
+        final service = ObservationSyncService(_database, token);
+        await service.updateRemote(
+          remoteId,
+          note: _editNote,
+          size: _editSize,
+          gender: _editGender,
+          latitude: _editLatitude,
+          longitude: _editLongitude,
+        );
+      }
+
       final updatedObs = await _database.observationsDao.getObservation(_selectedObservation!.id);
       if (updatedObs != null) {
         _selectedObservation = updatedObs;
       }
-      
+
       _isEditing = false;
       notifyListeners();
       return true;

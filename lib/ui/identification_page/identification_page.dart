@@ -24,12 +24,18 @@ class IdentificationPage extends StatelessWidget {
     final mainConfidence = (results[0]['prob'] * 100).toStringAsFixed(1);
 
     String frequencyNote;
-    if (mainBird.rarity == 'common') {
-      frequencyNote = "Note : Cette espèce est considérée comme commune.";
-    } else if (mainBird.rarity == 'rare') {
-      frequencyNote = "Note : Cette espèce est considérée comme rare.";
-    } else {
-      frequencyNote = "Note : Cette espèce est considérée comme très rare.";
+    switch (mainBird.rarity) {
+      case 'Très rare':
+        frequencyNote = "Note : Cette espèce est considérée comme très rare.";
+        break;
+      case 'Rare':
+        frequencyNote = "Note : Cette espèce est considérée comme rare.";
+        break;
+      case 'Peu commun':
+        frequencyNote = "Note : Cette espèce est considérée comme peu commune.";
+        break;
+      default:
+        frequencyNote = "Note : Cette espèce est considérée comme commune.";
     }
 
     return Scaffold(
