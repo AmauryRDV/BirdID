@@ -1,6 +1,5 @@
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/domain/models/achievement_type.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 class AchievementService {

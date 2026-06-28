@@ -22,7 +22,6 @@ class MapViewModel extends ChangeNotifier {
   LatLng? _selectedPosition;
   LatLng? get selectedPosition => _selectedPosition;
 
-  static const LatLng _defaultLocation = LatLng(48.8566, 2.3522);
 
   Future<void> loadObservations(
       Function(Observation, LatLng) onMarkerTap) async {

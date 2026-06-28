@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import '../services/local/app_database.dart';
 
 class ObservationRepository {
