@@ -37,7 +37,7 @@ class RankUtils {
     return null;
   }
 
-  /// Returns the new rank name if the user leveled up, null otherwise.
+
   static String? checkRankUp(int ptsBefore, int ptsAfter) {
     final before = getRankName(ptsBefore);
     final after = getRankName(ptsAfter);

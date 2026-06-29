@@ -222,7 +222,13 @@ class _AchievementCard extends StatelessWidget {
     final icon = _typeIcons[def.type] ?? Icons.star_outline;
     final (tierName, tierColor) = _tier(def.rewardPoints);
 
-    return Container(
+    final semanticLabel = isUnlocked
+        ? 'Succès débloqué : ${def.name}. ${def.description}. +${def.rewardPoints} points gagnés.'
+        : 'Succès verrouillé : ${def.name}. ${def.description}. Progression : $progress sur ${def.target}.';
+
+    return Semantics(
+      label: semanticLabel,
+      child: Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -348,7 +354,8 @@ class _AchievementCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
