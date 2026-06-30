@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../local/app_database.dart';
 
@@ -27,11 +29,19 @@ class ObservationSyncService {
 
   static const _baseUrl = 'https://birdid-api.onrender.com';
 
+  // Dio séparé pour Supabase Storage : pas d'auth header (le token API n'est pas un token Supabase),
+  // timeout plus long pour les fichiers image.
+  static final Dio _storageDio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 30),
+    receiveTimeout: const Duration(seconds: 120),
+    validateStatus: (status) => status != null && status < 500,
+  ));
+
   ObservationSyncService(this._database, String token)
       : _dio = Dio(BaseOptions(
           baseUrl: _baseUrl,
           headers: {'Authorization': 'Bearer $token'},
-          connectTimeout: const Duration(seconds: 30),
+          connectTimeout: const Duration(seconds: 60), // Render cold start peut prendre 30-60s
           receiveTimeout: const Duration(seconds: 60),
           validateStatus: (status) => status != null && status < 500,
         ));
@@ -143,17 +153,172 @@ class ObservationSyncService {
       final localUser = await _database.usersDao.getUser(0);
       if (localUser == null) return;
 
-      final response = await _dio.put(
-        '/users/$remoteUserId',
-        data: {'points': localUser.points},
-      );
+      final body = <String, dynamic>{'points': localUser.points};
+      if (localUser.note != null && localUser.note!.isNotEmpty) {
+        body['note'] = localUser.note;
+      }
+      if (localUser.avatar != null && localUser.avatar!.isNotEmpty) {
+        body['avatar'] = localUser.avatar;
+      }
+
+      final response = await _dio.put('/users/$remoteUserId', data: body);
       if (response.statusCode != null && response.statusCode! < 300) {
-        debugPrint('Sync: points (${localUser.points}) envoyés pour user $remoteUserId ✓');
+        debugPrint('Sync: profil (${localUser.points} pts) envoyé pour user $remoteUserId ✓');
       } else {
-        debugPrint('Sync: points → HTTP ${response.statusCode} – ${response.data}');
+        debugPrint('Sync: profil → HTTP ${response.statusCode} – ${response.data}');
       }
     } catch (e) {
-      debugPrint('Sync: erreur envoi points: $e');
+      debugPrint('Sync: erreur envoi profil: $e');
+    }
+  }
+
+  Future<void> pullAll(int remoteUserId) async {
+    await _pullProfile(remoteUserId);
+    await _pullObservations(remoteUserId);
+  }
+
+  Future<void> _pullProfile(int remoteUserId) async {
+    try {
+      final response = await _dio.get('/users/$remoteUserId');
+      if (response.statusCode == 200 && response.data is Map) {
+        final d = response.data as Map<String, dynamic>;
+        await _database.usersDao.updateFromRemote(
+          0,
+          points: (d['points'] as num?)?.toInt(),
+          note: d['notes']?.toString(),
+          avatar: d['avatar']?.toString(),
+        );
+        debugPrint('Pull: profil user $remoteUserId récupéré ✓');
+      }
+    } catch (e) {
+      debugPrint('Pull: erreur profil: $e');
+    }
+  }
+
+  Future<void> _pullObservations(int remoteUserId) async {
+    try {
+      int page = 1;
+      const int limit = 50;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final response = await _dio.get(
+          '/users/$remoteUserId/observations',
+          queryParameters: {'page': page, 'limit': limit},
+        );
+
+        if (response.statusCode != 200) break;
+
+        final raw = response.data;
+        final List<dynamic> items = raw is List
+            ? raw
+            : ((raw as Map<String, dynamic>)['observations'] ??
+               raw['data'] ??
+               <dynamic>[]);
+
+        if (items.isEmpty) break;
+        hasMore = items.length >= limit;
+
+        for (final dynamic item in items) {
+          final remoteId = int.tryParse(item['id'].toString());
+          if (remoteId == null) continue;
+
+          final dateStr = item['date']?.toString();
+          if (dateStr == null) continue;
+          final date = DateTime.tryParse(dateStr);
+          if (date == null) continue;
+
+          DateTime hour = date;
+          final timeStr = item['time']?.toString();
+          if (timeStr != null) {
+            final parts = timeStr.split(':');
+            if (parts.length >= 2) {
+              hour = DateTime(
+                date.year, date.month, date.day,
+                int.tryParse(parts[0]) ?? 0,
+                int.tryParse(parts[1]) ?? 0,
+              );
+            }
+          }
+
+          final lat = double.tryParse(item['latitude']?.toString() ?? '');
+          final lng = double.tryParse(item['longitude']?.toString() ?? '');
+          final coordinate = (lat != null && lng != null) ? '$lat,$lng' : '';
+
+          final imageUrl = item['imagepath']?.toString();
+          final localImagePath = (imageUrl != null && imageUrl.isNotEmpty)
+              ? await _downloadImage(imageUrl, remoteId)
+              : null;
+
+          final companion = ObservationsCompanion(
+            birdId: Value(int.tryParse(item['birdid'].toString()) ?? 0),
+            userId: const Value(0),
+            birdName: Value(item['birdname']?.toString() ?? ''),
+            latinBirdName: const Value(''),
+            date: Value(date),
+            hour: Value(hour),
+            note: Value(item['note']?.toString()),
+            size: Value(_reverseMapSize(item['size']?.toString())),
+            gender: Value(_reverseMapGender(item['gender']?.toString())),
+            media: Value(localImagePath),
+            coordinate: Value(coordinate),
+            latitude: Value(lat),
+            longitude: Value(lng),
+            clientId: Value(item['client_id']?.toString()),
+            remoteId: Value(remoteId),
+            isSynced: const Value(true),
+          );
+
+          await _database.observationsDao.insertIfAbsent(companion);
+        }
+
+        page++;
+      }
+
+      debugPrint('Pull: observations récupérées (${page - 1} page(s)) ✓');
+    } catch (e) {
+      debugPrint('Pull: erreur observations: $e');
+    }
+  }
+
+  Future<String?> _downloadImage(String imageUrl, int remoteId) async {
+    try {
+      // Utilise _storageDio (sans Authorization) car le token API n'est pas valide pour Supabase
+      final response = await _storageDio.get<dynamic>(
+        imageUrl,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      if (response.statusCode != 200 || response.data == null) {
+        debugPrint('Pull: image obs $remoteId → HTTP ${response.statusCode}');
+        return null;
+      }
+
+      final dir = await getApplicationDocumentsDirectory();
+      final rawExt = imageUrl.split('.').last.split('?').first;
+      final ext = rawExt.length <= 5 ? rawExt : 'jpg';
+      final file = File(p.join(dir.path, 'obs_$remoteId.$ext'));
+      await file.writeAsBytes(response.data as List<int>);
+      debugPrint('Pull: image obs $remoteId téléchargée → ${file.path}');
+      return file.path;
+    } catch (e) {
+      debugPrint('Pull: échec téléchargement image obs $remoteId: $e');
+      return null;
+    }
+  }
+
+  static String? _reverseMapSize(String? size) {
+    switch (size) {
+      case '1': return 'Petit';
+      case '3': return 'Grand';
+      default: return 'Moyen';
+    }
+  }
+
+  static String? _reverseMapGender(String? gender) {
+    switch (gender) {
+      case 'male': return 'Mâle';
+      case 'female': return 'Femelle';
+      default: return 'Inconnu';
     }
   }
 

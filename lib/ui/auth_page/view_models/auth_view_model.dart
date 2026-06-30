@@ -30,6 +30,10 @@ class AuthViewModel extends ChangeNotifier {
   String? _userName;
   String? get userName => _userName;
 
+  bool _justLoggedIn = false;
+  bool get justLoggedIn => _justLoggedIn;
+  void consumeJustLoggedIn() => _justLoggedIn = false;
+
   AuthViewModel() {
     checkAuthStatus();
   }
@@ -104,6 +108,7 @@ class AuthViewModel extends ChangeNotifier {
         }
 
         _status = AuthStatus.authenticated;
+        _justLoggedIn = true;
         developer.log('Connexion réussie et tokens sauvegardés');
       } else {
         _status = AuthStatus.error;
