@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:birdid/data/services/local/app_database.dart';
@@ -157,12 +158,25 @@ class NotebookViewModel extends ChangeNotifier {
   }
 
   Future<bool> deleteObservation(int localId, {String? token, int? remoteId}) async {
+    final obs = await _database.observationsDao.getObservation(localId);
+
     if (token != null && remoteId != null) {
       final service = ObservationSyncService(_database, token);
       final ok = await service.deleteRemote(remoteId);
       if (!ok) return false;
     }
+
     await _database.observationsDao.deleteObservation(localId);
+
+
+    final localPath = obs?.media;
+    if (localPath != null) {
+      final file = File(localPath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    }
+
     if (_selectedObservation?.id == localId) {
       _selectedObservation = null;
       _isEditing = false;
