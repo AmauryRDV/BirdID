@@ -27,7 +27,6 @@ class _DetailViewState extends State<DetailView> {
   late TextEditingController _locationController;
 
   static const _bg = Color(0xFFF2F4F8);
-  static const _blue900 = Color(0xFF0D47A1);
 
   @override
   void initState() {
