@@ -31,11 +31,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
         bottomNavigationBar: CurvedNavigationBar(
           index: _page,
           items: <CurvedNavigationBarItem>[
-            CurvedNavigationBarItem(child: Icon(Icons.home_outlined, size: 30)),
-            CurvedNavigationBarItem(child: Icon(Icons.map_outlined, size: 30)),
-            CurvedNavigationBarItem(child: Icon(Icons.add, size: 30)),
-            CurvedNavigationBarItem(child: Icon(Icons.emoji_events_outlined, size: 30)),
-            CurvedNavigationBarItem(child: Icon(Icons.person_outline, size: 30)),
+            CurvedNavigationBarItem(child: Semantics(label: 'Carnet', child: Icon(Icons.home_outlined, size: 30))),
+            CurvedNavigationBarItem(child: Semantics(label: 'Carte', child: Icon(Icons.map_outlined, size: 30))),
+            CurvedNavigationBarItem(child: Semantics(label: 'Scanner un oiseau', child: Icon(Icons.add, size: 30))),
+            CurvedNavigationBarItem(child: Semantics(label: 'Succès', child: Icon(Icons.emoji_events_outlined, size: 30))),
+            CurvedNavigationBarItem(child: Semantics(label: 'Profil', child: Icon(Icons.person_outline, size: 30))),
           ],
           color: Colors.white,
           buttonBackgroundColor: Colors.white,

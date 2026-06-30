@@ -93,6 +93,7 @@ class NotebookPage extends StatelessWidget {
         ),
         backgroundColor: AppColors.secondary,
         shape: const CircleBorder(),
+        tooltip: 'Scanner un oiseau',
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
@@ -214,6 +215,7 @@ class NotebookPage extends StatelessWidget {
               icon: viewModel.isGridView
                   ? Icons.view_list_outlined
                   : Icons.grid_view_outlined,
+              label: viewModel.isGridView ? 'Afficher en liste' : 'Afficher en grille',
               onTap: viewModel.toggleViewMode,
             ),
           ],
@@ -356,7 +358,11 @@ class _GridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      label: 'Observation : ${obs.birdName}',
+      hint: 'Double-tap pour voir le détail',
+      button: true,
+      child: GestureDetector(
       onTap: () => viewModel.selectObservation(obs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -408,7 +414,8 @@ class _GridCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -436,7 +443,11 @@ class _ListCard extends StatelessWidget {
     final timeStr =
         '${obs.hour.hour.toString().padLeft(2, '0')}:${obs.hour.minute.toString().padLeft(2, '0')}';
 
-    return GestureDetector(
+    return Semantics(
+      label: 'Observation : ${obs.birdName}, ${obs.latinBirdName}, à $timeStr',
+      hint: 'Double-tap pour voir le détail',
+      button: true,
+      child: GestureDetector(
       onTap: () => viewModel.selectObservation(obs),
       child: Container(
         decoration: BoxDecoration(
@@ -538,7 +549,8 @@ class _ListCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -590,12 +602,16 @@ class _StatPill extends StatelessWidget {
 class _ViewToggleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final String label;
 
-  const _ViewToggleButton({required this.icon, required this.onTap});
+  const _ViewToggleButton({required this.icon, required this.onTap, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 40,
@@ -612,7 +628,8 @@ class _ViewToggleButton extends StatelessWidget {
         ),
         child: Icon(icon, size: 20, color: Colors.blue.shade700),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -654,7 +671,20 @@ class _SyncButton extends StatelessWidget {
           icon = Icons.cloud_done_outlined;
         }
 
-        return GestureDetector(
+        final syncLabel = isSyncing
+            ? 'Synchronisation en cours'
+            : isSuccess
+                ? 'Synchronisation réussie'
+                : isError
+                    ? 'Erreur de synchronisation, appuyer pour réessayer'
+                    : unsyncedCount > 0
+                        ? 'Synchroniser $unsyncedCount observation${unsyncedCount > 1 ? 's' : ''}'
+                        : 'Tout est synchronisé';
+
+        return Semantics(
+          label: syncLabel,
+          button: !isSyncing,
+          child: GestureDetector(
           onTap: isSyncing
               ? null
               : () async {
@@ -726,7 +756,7 @@ class _SyncButton extends StatelessWidget {
                 ),
             ],
           ),
-        );
+        ));
       },
     );
   }
