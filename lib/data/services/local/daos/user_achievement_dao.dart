@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/user_achievement_table.dart';
@@ -46,6 +47,51 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
         currentProgress: Value(progress),
         unlocked: Value(isUnlocked),
         unlockDate: Value(isUnlocked ? DateTime.now() : null),
+      ),
+    );
+  }
+
+  /// Fusionne la progression distante avec la progression locale sans jamais régresser
+  /// (même principe que UsersDao.updateFromRemote pour les points) : on garde le max
+  /// de progression, l'état débloqué le plus avancé, et la date de déblocage la plus ancienne.
+  Future<void> mergeFromRemote(
+    int userId,
+    int achievementId, {
+    required int remoteProgress,
+    required bool remoteUnlocked,
+    DateTime? remoteUnlockDate,
+  }) async {
+    final existing = await getUserAchievement(userId, achievementId);
+
+    if (existing == null) {
+      await into(userAchievements).insert(
+        UserAchievementsCompanion.insert(
+          userId: userId,
+          achievementId: achievementId,
+          currentProgress: Value(remoteProgress),
+          unlocked: Value(remoteUnlocked),
+          unlockDate: Value(remoteUnlockDate),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+      return;
+    }
+
+    final mergedProgress = max(existing.currentProgress, remoteProgress);
+    final mergedUnlocked = existing.unlocked || remoteUnlocked;
+    final mergedUnlockDate = existing.unlockDate ?? remoteUnlockDate;
+
+    if (mergedProgress == existing.currentProgress &&
+        mergedUnlocked == existing.unlocked &&
+        mergedUnlockDate == existing.unlockDate) {
+      return;
+    }
+
+    await (update(userAchievements)..where((t) => t.id.equals(existing.id))).write(
+      UserAchievementsCompanion(
+        currentProgress: Value(mergedProgress),
+        unlocked: Value(mergedUnlocked),
+        unlockDate: Value(mergedUnlockDate),
       ),
     );
   }

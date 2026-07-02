@@ -1,4 +1,5 @@
 import 'package:birdid/data/services/local/app_database.dart';
+import 'package:birdid/data/services/remote/observation_sync_service.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/terms_page.dart';
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
@@ -19,6 +20,8 @@ class _ProfilePageState extends State<ProfilePage> {
   int _points = 0;
   int _speciesCount = 0;
   int _rareCount = 0;
+  bool _isSyncing = false;
+  bool? _lastSyncSuccess;
 
   final List<String> _availableProfileImages = [
     'assets/images/profils/profil_1.png',
@@ -44,6 +47,9 @@ class _ProfilePageState extends State<ProfilePage> {
         _points = user?.points ?? 0;
         _speciesCount = species;
         _rareCount = rare + veryRare;
+        if (user?.avatar != null && user!.avatar!.isNotEmpty) {
+          _currentProfileImage = user.avatar!;
+        }
       });
     }
   }
@@ -62,9 +68,11 @@ class _ProfilePageState extends State<ProfilePage> {
                           backgroundImage: AssetImage(path), radius: 24),
                       title: Text(
                           'Avatar ${path.split('/').last.split('.').first.replaceAll('profil_', '')}'),
-                      onTap: () {
+                      onTap: () async {
                         setState(() => _currentProfileImage = path);
                         Navigator.of(ctx).pop();
+                        final db = context.read<AppDatabase>();
+                        await db.usersDao.updateAvatar(0, path);
                       },
                     ))
                 .toList(),
@@ -74,12 +82,62 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _runSync(AuthViewModel authViewModel) async {
+    if (_isSyncing) return;
+    final token = authViewModel.token;
+    final userId = authViewModel.userId;
+    if (token == null || userId == null) return;
+
+    setState(() => _isSyncing = true);
+    final db = context.read<AppDatabase>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final syncService = ObservationSyncService(db, token);
+      await syncService.pullAll(userId);
+      await syncService.syncAll(remoteUserId: userId);
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+          _lastSyncSuccess = true;
+        });
+        await _loadStats();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Synchronisation terminée'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+          _lastSyncSuccess = false;
+        });
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Erreur de synchronisation : $e'),
+            duration: const Duration(seconds: 4),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthViewModel>(
       builder: (context, authViewModel, _) {
         final isAuthenticated =
             authViewModel.status == AuthStatus.authenticated;
+
+        if (authViewModel.justLoggedIn) {
+          authViewModel.consumeJustLoggedIn();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _runSync(authViewModel);
+          });
+        }
 
         return Scaffold(
           backgroundColor: const Color(0xFFF2F4F8),
@@ -109,7 +167,9 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       child: SafeArea(
         bottom: false,
-        child: Padding(
+        child: Stack(
+          children: [
+            Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
           child: Column(
             children: [
@@ -202,6 +262,33 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
+        ),
+            if (isAuthenticated)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: IconButton(
+                  tooltip: 'Synchroniser',
+                  onPressed: _isSyncing ? null : () => _runSync(authViewModel),
+                  icon: _isSyncing
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white.withOpacity(0.7),
+                          ),
+                        )
+                      : Icon(
+                          _lastSyncSuccess == true
+                              ? Icons.cloud_done_outlined
+                              : Icons.cloud_sync_outlined,
+                          color: Colors.white.withOpacity(0.65),
+                          size: 22,
+                        ),
+                ),
+              ),
+          ],
         ),
       ),
     );

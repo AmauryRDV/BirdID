@@ -111,4 +111,17 @@ class ObservationsDao extends DatabaseAccessor<AppDatabase>
       (update(observations)..where((t) => t.id.equals(localId))).write(
         ObservationsCompanion(clientId: Value(clientId)),
       );
+
+  Future<Observation?> getByRemoteId(int remoteId) =>
+      (select(observations)..where((t) => t.remoteId.equals(remoteId)))
+          .getSingleOrNull();
+
+  Future<void> insertIfAbsent(ObservationsCompanion obs) async {
+    final remoteId = obs.remoteId.present ? obs.remoteId.value : null;
+    if (remoteId != null) {
+      final existing = await getByRemoteId(remoteId);
+      if (existing != null) return;
+    }
+    await into(observations).insert(obs);
+  }
 }

@@ -30,6 +30,10 @@ class AuthViewModel extends ChangeNotifier {
   String? _userName;
   String? get userName => _userName;
 
+  bool _justLoggedIn = false;
+  bool get justLoggedIn => _justLoggedIn;
+  void consumeJustLoggedIn() => _justLoggedIn = false;
+
   AuthViewModel() {
     checkAuthStatus();
   }
@@ -42,6 +46,9 @@ class AuthViewModel extends ChangeNotifier {
       final rawId = await _storageService.getUserId();
       _userId = rawId != null ? int.tryParse(rawId) : null;
       _status = AuthStatus.authenticated;
+      // Déclenche le même rechargement (observations/points/succès) que lors d'un
+      // login explicite : voir ProfilePage._runSync, sûr grâce au merge par max().
+      _justLoggedIn = true;
       notifyListeners();
       developer.log('Session restaurée: $_userName (id: $_userId)');
       await refreshAccessToken();
@@ -104,6 +111,7 @@ class AuthViewModel extends ChangeNotifier {
         }
 
         _status = AuthStatus.authenticated;
+        _justLoggedIn = true;
         developer.log('Connexion réussie et tokens sauvegardés');
       } else {
         _status = AuthStatus.error;
