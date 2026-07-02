@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:birdid/ui/common_widgets/location_picker_field.dart';
 
-class ObservationCreationPage extends StatelessWidget {
+class ObservationCreationPage extends StatefulWidget {
   final File imageFile;
   final Map<String, dynamic> birdData;
 
@@ -15,6 +15,50 @@ class ObservationCreationPage extends StatelessWidget {
     required this.birdData,
   });
 
+  @override
+  State<ObservationCreationPage> createState() => _ObservationCreationPageState();
+}
+
+class _ObservationCreationPageState extends State<ObservationCreationPage> {
+  late final TextEditingController dateController;
+  late final TextEditingController timeController;
+  late final TextEditingController locationController;
+  late final TextEditingController noteController;
+
+  bool _timeControllerInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final viewModel = context.read<ObservationCreationViewModel>();
+    dateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(viewModel.selectedDate));
+    // TimeOfDay.format(context) a besoin de MaterialLocalizations, dont la dépendance ne
+    // peut être établie qu'à partir de didChangeDependencies (pas dans initState).
+    timeController = TextEditingController();
+    locationController = TextEditingController(text: viewModel.location);
+    noteController = TextEditingController(text: viewModel.note)
+      ..addListener(() => viewModel.setNote(noteController.text));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_timeControllerInitialized) {
+      final viewModel = context.read<ObservationCreationViewModel>();
+      timeController.text = viewModel.selectedTime.format(context);
+      _timeControllerInitialized = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    dateController.dispose();
+    timeController.dispose();
+    locationController.dispose();
+    noteController.dispose();
+    super.dispose();
+  }
+
   Future<void> _selectDate(BuildContext context, ObservationCreationViewModel viewModel) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -22,7 +66,10 @@ class ObservationCreationPage extends StatelessWidget {
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );
-    if (picked != null) viewModel.setSelectedDate(picked);
+    if (picked != null) {
+      viewModel.setSelectedDate(picked);
+      dateController.text = DateFormat('yyyy-MM-dd').format(picked);
+    }
   }
 
   Future<void> _selectTime(BuildContext context, ObservationCreationViewModel viewModel) async {
@@ -30,19 +77,17 @@ class ObservationCreationPage extends StatelessWidget {
       context: context,
       initialTime: viewModel.selectedTime,
     );
-    if (picked != null) viewModel.setSelectedTime(picked);
+    if (picked != null) {
+      viewModel.setSelectedTime(picked);
+      if (context.mounted) timeController.text = picked.format(context);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<ObservationCreationViewModel>();
-
-    final dateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(viewModel.selectedDate));
-    final timeController = TextEditingController(text: viewModel.selectedTime.format(context));
-    final locationController = TextEditingController(text: viewModel.location);
-    final noteController = TextEditingController(text: viewModel.note);
-
-    noteController.addListener(() => viewModel.setNote(noteController.text));
+    final imageFile = widget.imageFile;
+    final birdData = widget.birdData;
 
     Widget buildSectionTitle(String title) => Padding(
           padding: const EdgeInsets.only(bottom: 15),
