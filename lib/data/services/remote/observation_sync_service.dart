@@ -109,6 +109,7 @@ class ObservationSyncService {
 
     if (remoteUserId != null) {
       await _syncPoints(remoteUserId);
+      await _syncAchievements(remoteUserId);
     }
 
     return SyncResult(succeeded: succeeded, failed: failed, skipped: skipped);
@@ -172,9 +173,68 @@ class ObservationSyncService {
     }
   }
 
+  // Progression calculée localement par AchievementService : l'API se contente de la
+  // stocker telle quelle, sans recalcul serveur (même logique que _syncPoints).
+  Future<void> _syncAchievements(int remoteUserId) async {
+    try {
+      final achievements = await _database.userAchievementsDao.getUserAchievementsWithDefinitions(0);
+
+      for (final item in achievements) {
+        final userAch = item.userAchievement;
+        if (userAch.currentProgress == 0 && !userAch.unlocked) continue;
+
+        final response = await _dio.put(
+          '/users/$remoteUserId/achievements/${userAch.achievementId}',
+          data: {
+            'current_progress': userAch.currentProgress,
+            'unlocked': userAch.unlocked,
+          },
+        );
+
+        if (response.statusCode != null && response.statusCode! < 300) {
+          debugPrint('Sync: succès "${item.achievement.name}" (${userAch.currentProgress}/${item.achievement.target}) ✓');
+        } else {
+          debugPrint('Sync: succès "${item.achievement.name}" → HTTP ${response.statusCode}');
+        }
+      }
+    } catch (e) {
+      debugPrint('Sync: erreur envoi succès: $e');
+    }
+  }
+
   Future<void> pullAll(int remoteUserId) async {
     await _pullProfile(remoteUserId);
     await _pullObservations(remoteUserId);
+    await _pullAchievements(remoteUserId);
+  }
+
+  Future<void> _pullAchievements(int remoteUserId) async {
+    try {
+      final response = await _dio.get('/users/$remoteUserId/achievements');
+      if (response.statusCode != 200 || response.data is! List) return;
+
+      final items = response.data as List<dynamic>;
+      for (final dynamic item in items) {
+        final achievementId = int.tryParse(item['achievement_id'].toString());
+        if (achievementId == null) continue;
+
+        final progress = int.tryParse(item['current_progress'].toString()) ?? 0;
+        final unlocked = item['unlocked'] == true;
+        final unlockDateStr = item['unlock_date']?.toString();
+        final unlockDate = unlockDateStr != null ? DateTime.tryParse(unlockDateStr) : null;
+
+        await _database.userAchievementsDao.mergeFromRemote(
+          0,
+          achievementId,
+          remoteProgress: progress,
+          remoteUnlocked: unlocked,
+          remoteUnlockDate: unlockDate,
+        );
+      }
+      debugPrint('Pull: succès récupérés (${items.length}) ✓');
+    } catch (e) {
+      debugPrint('Pull: erreur succès: $e');
+    }
   }
 
   Future<void> _pullProfile(int remoteUserId) async {
@@ -184,7 +244,10 @@ class ObservationSyncService {
         final d = response.data as Map<String, dynamic>;
         await _database.usersDao.updateFromRemote(
           0,
-          points: (d['points'] as num?)?.toInt(),
+          // points est un bigint côté Postgres : pg le sérialise en string ("95"), pas en
+          // number JSON. Un cast direct `as num?` plante sur cette string (avalé par le
+          // catch englobant), donc les points locaux n'étaient jamais mis à jour.
+          points: d['points'] != null ? int.tryParse(d['points'].toString()) : null,
           note: d['notes']?.toString(),
           avatar: d['avatar']?.toString(),
         );
