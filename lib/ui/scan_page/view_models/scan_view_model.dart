@@ -65,7 +65,11 @@ class ScanViewModel extends ChangeNotifier {
 
   Future<void> pickAndScanImage(BuildContext context, ImageSource source) async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: source);
+    final pickedFile = await picker.pickImage(
+      source: source,
+      maxWidth: 1920,
+      imageQuality: 85,
+    );
 
     if (pickedFile == null) {
       return;

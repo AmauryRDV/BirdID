@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:birdid/ui/common_widgets/location_picker_field.dart';
+import 'package:birdid/ui/common_widgets/card_section_header.dart';
 
 class ObservationCreationPage extends StatefulWidget {
   final File imageFile;
@@ -87,35 +88,34 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
     final imageFile = widget.imageFile;
     final birdData = widget.birdData;
 
-    Widget buildSectionTitle(String title) => Padding(
-          padding: const EdgeInsets.only(bottom: 15),
-          child: Text(title,
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F4362))),
+    Widget buildFieldCard(List<Widget> children) => Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1)),
+            ],
+          ),
+          child: Column(children: children),
         );
 
     Widget buildTextField(IconData icon, String hint,
-            TextEditingController controller, Function(String)? onChanged,
-            {IconData? suffixIcon}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
-              suffixIcon: suffixIcon != null
-                  ? Icon(suffixIcon, color: Colors.grey)
-                  : null,
-              hintText: hint,
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none),
-            ),
+            TextEditingController controller, Function(String)? onChanged) =>
+        TextField(
+          controller: controller,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            prefixIcon: Icon(icon, color: Colors.blue.shade700),
+            hintText: hint,
+            filled: true,
+            fillColor: const Color(0xFFF2F4F8),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none),
           ),
         );
 
@@ -124,23 +124,20 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
             required String hint,
             required TextEditingController controller,
             required VoidCallback onTap}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: InkWell(
-            onTap: onTap,
-            child: IgnorePointer(
-              child: TextField(
-                controller: controller,
-                readOnly: true,
-                decoration: InputDecoration(
-                  prefixIcon: Icon(icon, color: const Color(0xFF4A89BF)),
-                  hintText: hint,
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none),
-                ),
+        InkWell(
+          onTap: onTap,
+          child: IgnorePointer(
+            child: TextField(
+              controller: controller,
+              readOnly: true,
+              decoration: InputDecoration(
+                prefixIcon: Icon(icon, color: Colors.blue.shade700),
+                hintText: hint,
+                filled: true,
+                fillColor: const Color(0xFFF2F4F8),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none),
               ),
             ),
           ),
@@ -154,19 +151,20 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
           width: MediaQuery.of(context).size.width * 0.28,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF4A89BF) : Colors.white,
+            color: isSelected ? Colors.blue.shade700 : const Color(0xFFF2F4F8),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
                 color: isSelected
-                    ? const Color(0xFF4A89BF)
+                    ? Colors.blue.shade700
                     : Colors.grey.shade300),
           ),
           child: Column(children: [
             Icon(icon,
-                color: isSelected ? Colors.white : Colors.grey, size: 20),
+                color: isSelected ? Colors.white : Colors.grey.shade600,
+                size: 20),
             Text(label,
                 style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.grey,
+                    color: isSelected ? Colors.white : Colors.grey.shade600,
                     fontSize: 12)),
           ]),
         ),
@@ -174,18 +172,12 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F0),
+      backgroundColor: const Color(0xFFF2F4F8),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: Color(0xFF1F4362)),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          "Ma Nouvelle Observation",
-          style: TextStyle(color: Color(0xFF1F4362), fontSize: 16),
-        ),
+        title: const Text("Nouvelle observation",
+            style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.blue.shade900,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -195,52 +187,61 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
             Center(
               child: Text(
                 birdData['birdname'],
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF4A89BF)),
+                    fontWeight: FontWeight.w900,
+                    color: Colors.blue.shade900),
               ),
             ),
             const SizedBox(height: 20),
             ClipRRect(
-              borderRadius: BorderRadius.circular(15),
-              child: Image.file(imageFile, height: 200, fit: BoxFit.cover),
+              borderRadius: BorderRadius.circular(16),
+              child: Image.file(imageFile,
+                  height: 200, fit: BoxFit.cover, cacheHeight: 600),
             ),
-            const SizedBox(height: 25),
+            const SizedBox(height: 24),
 
-            buildSectionTitle("Où et quand ?"),
-            buildPickerField(
-                icon: Icons.calendar_today,
-                hint: "Date",
-                controller: dateController,
-                onTap: () => _selectDate(context, viewModel)),
-            buildPickerField(
-                icon: Icons.access_time,
-                hint: "Heure",
-                controller: timeController,
-                onTap: () => _selectTime(context, viewModel)),
-            LocationPickerField(
-              controller: locationController,
-              onLocationSelected: (latitude, longitude, address) {
-                viewModel.setLocation(address);
-                viewModel.setLatitude(latitude);
-                viewModel.setLongitude(longitude);
-              },
-            ),
+            const CardSectionHeader(
+                icon: Icons.calendar_today_outlined, label: "Où et quand ?"),
+            const SizedBox(height: 10),
+            buildFieldCard([
+              buildPickerField(
+                  icon: Icons.calendar_today,
+                  hint: "Date",
+                  controller: dateController,
+                  onTap: () => _selectDate(context, viewModel)),
+              const SizedBox(height: 12),
+              buildPickerField(
+                  icon: Icons.access_time,
+                  hint: "Heure",
+                  controller: timeController,
+                  onTap: () => _selectTime(context, viewModel)),
+              const SizedBox(height: 12),
+              LocationPickerField(
+                controller: locationController,
+                onLocationSelected: (latitude, longitude, address) {
+                  viewModel.setLocation(address);
+                  viewModel.setLatitude(latitude);
+                  viewModel.setLongitude(longitude);
+                },
+              ),
+            ]),
 
             const SizedBox(height: 20),
-            buildSectionTitle("Détails & Notes"),
-            buildTextField(
-                Icons.edit_note,
-                "Notes (comportement, chant...)",
-                noteController,
-                (value) => viewModel.setNote(value)),
+            const CardSectionHeader(
+                icon: Icons.edit_note, label: "Détails & Notes"),
+            const SizedBox(height: 10),
+            buildFieldCard([
+              buildTextField(
+                  Icons.edit_note,
+                  "Notes (comportement, chant...)",
+                  noteController,
+                  (value) => viewModel.setNote(value)),
+            ]),
 
             const SizedBox(height: 20),
-            const Text("Taille",
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F4362))),
+            const CardSectionHeader(
+                icon: Icons.straighten_outlined, label: "Taille"),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -287,10 +288,10 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4A89BF),
-                padding: const EdgeInsets.symmetric(vertical: 18),
+                backgroundColor: Colors.blue.shade700,
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15)),
+                    borderRadius: BorderRadius.circular(14)),
               ),
               child: const Text("ENREGISTRER L'OBSERVATION",
                   style: TextStyle(

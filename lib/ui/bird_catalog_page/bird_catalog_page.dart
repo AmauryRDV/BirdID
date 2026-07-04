@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/ui/bird_catalog_page/view_models/bird_catalog_view_model.dart';
+import 'package:birdid/ui/common_widgets/bird_photo_placeholder.dart';
+import 'package:birdid/ui/common_widgets/gradient_progress_header.dart';
+import 'package:birdid/ui/common_widgets/section_label.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,12 +36,14 @@ class _BirdCatalogPageState extends State<BirdCatalogPage> {
                     SliverToBoxAdapter(child: _buildHeader(vm)),
                     if (vm.seenCount > 0) ...[
                       SliverToBoxAdapter(
-                          child: _sectionLabel('OBSERVÉS', vm.seenCount)),
+                          child: SectionLabel(
+                              label: 'OBSERVÉS', count: vm.seenCount)),
                       _buildGrid(vm.seenBirds, vm, seen: true),
                     ],
                     if (vm.unseenCount > 0) ...[
                       SliverToBoxAdapter(
-                          child: _sectionLabel('À DÉCOUVRIR', vm.unseenCount)),
+                          child: SectionLabel(
+                              label: 'À DÉCOUVRIR', count: vm.unseenCount)),
                       _buildGrid(vm.unseenBirds, vm, seen: false),
                     ],
                     const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -52,107 +57,28 @@ class _BirdCatalogPageState extends State<BirdCatalogPage> {
   Widget _buildHeader(BirdCatalogViewModel vm) {
     final progress = vm.totalCount > 0 ? vm.seenCount / vm.totalCount : 0.0;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue.shade900, Colors.blue.shade600],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  ),
-                  const SizedBox(width: 4),
-                  const Text(
-                    'Ma Collection',
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.flutter_dash,
-                    color: Colors.white, size: 28),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '${vm.seenCount} / ${vm.totalCount} espèces observées',
-                style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white),
-              ),
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: progress),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOut,
-                  builder: (_, v, __) => LinearProgressIndicator(
-                    value: v,
-                    minHeight: 6,
-                    backgroundColor: Colors.white.withOpacity(0.2),
-                    valueColor: const AlwaysStoppedAnimation(Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String label, int count) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      child: Row(
+    return GradientProgressHeader(
+      leading: Row(
         children: [
-          Text(
-            label,
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: Colors.grey.shade500,
-                letterSpacing: 1.2),
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$count',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade600),
-            ),
+          const SizedBox(width: 4),
+          const Text(
+            'Ma Collection',
+            style: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
           ),
         ],
       ),
+      icon: Icons.flutter_dash,
+      subtitle: Text(
+        '${vm.seenCount} / ${vm.totalCount} espèces observées',
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+      ),
+      progress: progress,
     );
   }
 
@@ -188,6 +114,18 @@ class _BirdGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = seen
+        ? BirdPhotoPlaceholder(
+            iconSize: 32,
+            background: Colors.blue.shade50,
+            iconColor: Colors.blue.shade200,
+          )
+        : BirdPhotoPlaceholder(
+            iconSize: 30,
+            background: Colors.grey.shade300,
+            iconColor: Colors.grey.shade400,
+          );
+
     return Semantics(
       label: seen
           ? 'Oiseau observé : ${bird.birdName}'
@@ -201,9 +139,11 @@ class _BirdGridCard extends StatelessWidget {
                 ? Image.file(
                     File(media!),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _placeholder(),
+                    cacheWidth: 300,
+                    cacheHeight: 300,
+                    errorBuilder: (_, __, ___) => placeholder,
                   )
-                : _placeholder(),
+                : placeholder,
             Positioned(
               bottom: 0,
               left: 0,

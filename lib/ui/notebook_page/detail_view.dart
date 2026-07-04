@@ -11,6 +11,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../data/repositories/bird_repository.dart';
 import '../common_widgets/location_picker_field.dart';
+import '../common_widgets/bird_photo_placeholder.dart';
+import '../common_widgets/circular_header_button.dart';
+import '../common_widgets/card_section_header.dart';
 
 class DetailView extends StatefulWidget {
   final Observation observation;
@@ -237,7 +240,7 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 24),
 
-                      _SectionHeader(
+                      CardSectionHeader(
                           icon: Icons.notes_outlined, label: 'Notes'),
                       const SizedBox(height: 10),
                       isEditing
@@ -284,7 +287,7 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 24),
 
-                      _SectionHeader(
+                      CardSectionHeader(
                           icon: Icons.place_outlined,
                           label: "Lieu d'observation"),
                       const SizedBox(height: 10),
@@ -396,7 +399,10 @@ class _DetailViewState extends State<DetailView> {
 
   Widget _buildPhotoHeader(BuildContext context, Observation obs,
       bool isEditing, NotebookViewModel viewModel) {
-    final photoHeight = MediaQuery.of(context).size.height * 0.42;
+    final mq = MediaQuery.of(context);
+    final photoHeight = mq.size.height * 0.42;
+    final cachePixelWidth = (mq.size.width * mq.devicePixelRatio).round();
+    final cachePixelHeight = (photoHeight * mq.devicePixelRatio).round();
 
     return Stack(
       children: [
@@ -407,10 +413,21 @@ class _DetailViewState extends State<DetailView> {
               ? Image.file(
                   File(obs.media!),
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      _PhotoPlaceholder(height: photoHeight),
+                  cacheWidth: cachePixelWidth,
+                  cacheHeight: cachePixelHeight,
+                  errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
+                      height: photoHeight,
+                      iconSize: 60,
+                      background: Colors.blue.shade50,
+                      iconColor: Colors.blue.shade200,
+                      centered: true),
                 )
-              : _PhotoPlaceholder(height: photoHeight),
+              : BirdPhotoPlaceholder(
+                  height: photoHeight,
+                  iconSize: 60,
+                  background: Colors.blue.shade50,
+                  iconColor: Colors.blue.shade200,
+                  centered: true),
         ),
 
         Positioned.fill(
@@ -437,20 +454,20 @@ class _DetailViewState extends State<DetailView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _HeaderButton(
+              CircularHeaderButton(
                 icon: Icons.chevron_left,
                 onTap: viewModel.clearSelectedObservation,
               ),
               Row(
                 children: [
                   if (isEditing) ...[
-                    _HeaderButton(
+                    CircularHeaderButton(
                       icon: Icons.close,
                       onTap: () => viewModel.setEditing(false),
                     ),
                     const SizedBox(width: 10),
                   ],
-                  _HeaderButton(
+                  CircularHeaderButton(
                     icon: isEditing ? Icons.check : Icons.edit_outlined,
                     onTap: () async {
                       if (isEditing) {
@@ -495,78 +512,6 @@ class _DetailViewState extends State<DetailView> {
       default:
         return 5;
     }
-  }
-}
-
-class _HeaderButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool highlighted;
-
-  const _HeaderButton({
-    required this.icon,
-    required this.onTap,
-    this.highlighted = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: highlighted
-              ? Colors.blue.shade700
-              : Colors.white.withOpacity(0.9),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(0.15),
-                blurRadius: 6,
-                offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Icon(
-          icon,
-          color: highlighted ? Colors.white : Colors.blue.shade900,
-          size: 22,
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _SectionHeader({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: Colors.blue.shade700,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Icon(icon, size: 16, color: Colors.blue.shade700),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: Colors.blue.shade900),
-        ),
-      ],
-    );
   }
 }
 
@@ -771,19 +716,3 @@ class _TipPainter extends CustomPainter {
   bool shouldRepaint(_TipPainter old) => old.color != color;
 }
 
-class _PhotoPlaceholder extends StatelessWidget {
-  final double height;
-  const _PhotoPlaceholder({required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      color: Colors.blue.shade50,
-      child: Center(
-        child: Icon(Icons.flutter_dash,
-            size: 60, color: Colors.blue.shade200),
-      ),
-    );
-  }
-}
