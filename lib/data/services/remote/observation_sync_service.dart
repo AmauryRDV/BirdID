@@ -29,8 +29,6 @@ class ObservationSyncService {
 
   static const _baseUrl = 'https://birdid-api.onrender.com';
 
-  // Dio séparé pour Supabase Storage : pas d'auth header (le token API n'est pas un token Supabase),
-  // timeout plus long pour les fichiers image.
   static final Dio _storageDio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 120),
@@ -41,7 +39,7 @@ class ObservationSyncService {
       : _dio = Dio(BaseOptions(
           baseUrl: _baseUrl,
           headers: {'Authorization': 'Bearer $token'},
-          connectTimeout: const Duration(seconds: 60), // Render cold start peut prendre 30-60s
+          connectTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
           validateStatus: (status) => status != null && status < 500,
         ));
@@ -60,7 +58,6 @@ class ObservationSyncService {
         continue;
       }
 
-      // Génère et persiste le clientId avant l'envoi pour garantir l'idempotence
       final clientId = obs.clientId ?? const Uuid().v4();
       if (obs.clientId == null) {
         await _database.observationsDao.saveClientId(obs.id, clientId);
@@ -173,8 +170,6 @@ class ObservationSyncService {
     }
   }
 
-  // Progression calculée localement par AchievementService : l'API se contente de la
-  // stocker telle quelle, sans recalcul serveur (même logique que _syncPoints).
   Future<void> _syncAchievements(int remoteUserId) async {
     try {
       final achievements = await _database.userAchievementsDao.getUserAchievementsWithDefinitions(0);
@@ -244,9 +239,6 @@ class ObservationSyncService {
         final d = response.data as Map<String, dynamic>;
         await _database.usersDao.updateFromRemote(
           0,
-          // points est un bigint côté Postgres : pg le sérialise en string ("95"), pas en
-          // number JSON. Un cast direct `as num?` plante sur cette string (avalé par le
-          // catch englobant), donc les points locaux n'étaient jamais mis à jour.
           points: d['points'] != null ? int.tryParse(d['points'].toString()) : null,
           note: d['notes']?.toString(),
           avatar: d['avatar']?.toString(),
@@ -346,7 +338,6 @@ class ObservationSyncService {
 
   Future<String?> _downloadImage(String imageUrl, int remoteId) async {
     try {
-      // Utilise _storageDio (sans Authorization) car le token API n'est pas valide pour Supabase
       final response = await _storageDio.get<dynamic>(
         imageUrl,
         options: Options(responseType: ResponseType.bytes),

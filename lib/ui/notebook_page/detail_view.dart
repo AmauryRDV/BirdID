@@ -125,7 +125,6 @@ class _DetailViewState extends State<DetailView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Photo header ──────────────────────────────────────
                 _buildPhotoHeader(context, obs, isEditing, notebookViewModel),
 
                 Padding(
@@ -133,7 +132,6 @@ class _DetailViewState extends State<DetailView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ── Nom + points ───────────────────────────────
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -198,7 +196,6 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 24),
 
-                      // ── Infos (date/heure/sexe/taille) ─────────────
                       GridView.count(
                         crossAxisCount: 2,
                         shrinkWrap: true,
@@ -240,7 +237,6 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 24),
 
-                      // ── Notes ──────────────────────────────────────
                       _SectionHeader(
                           icon: Icons.notes_outlined, label: 'Notes'),
                       const SizedBox(height: 10),
@@ -288,7 +284,6 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 24),
 
-                      // ── Lieu ───────────────────────────────────────
                       _SectionHeader(
                           icon: Icons.place_outlined,
                           label: "Lieu d'observation"),
@@ -334,7 +329,6 @@ class _DetailViewState extends State<DetailView> {
                                           color: Colors.grey.shade400)),
                                 ),
 
-                      // Carte
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(16),
@@ -372,7 +366,6 @@ class _DetailViewState extends State<DetailView> {
 
                       const SizedBox(height: 32),
 
-                      // ── Supprimer ──────────────────────────────────
                       if (!isEditing)
                         Center(
                           child: TextButton.icon(
@@ -407,7 +400,6 @@ class _DetailViewState extends State<DetailView> {
 
     return Stack(
       children: [
-        // Photo
         SizedBox(
           height: photoHeight,
           width: double.infinity,
@@ -421,7 +413,6 @@ class _DetailViewState extends State<DetailView> {
               : _PhotoPlaceholder(height: photoHeight),
         ),
 
-        // Gradient bas → fond _bg
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -439,7 +430,6 @@ class _DetailViewState extends State<DetailView> {
           ),
         ),
 
-        // Boutons navigation
         Positioned(
           top: MediaQuery.of(context).padding.top + 12,
           left: 16,
@@ -507,8 +497,6 @@ class _DetailViewState extends State<DetailView> {
     }
   }
 }
-
-// ── Widgets ───────────────────────────────────────────────────────────────────
 
 class _HeaderButton extends StatelessWidget {
   final IconData icon;

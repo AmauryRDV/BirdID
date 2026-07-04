@@ -40,7 +40,6 @@ class NotebookViewModel extends ChangeNotifier {
 
     notifyListeners();
 
-    // Repasse en idle après 3 secondes pour réinitialiser l'icône
     await Future.delayed(const Duration(seconds: 3));
     _syncStatus = SyncStatus.idle;
     notifyListeners();

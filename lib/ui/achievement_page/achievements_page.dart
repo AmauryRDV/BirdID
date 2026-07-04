@@ -175,8 +175,6 @@ class _AchievementsPageState extends State<AchievementsPage> {
   }
 }
 
-// ── Card ─────────────────────────────────────────────────────────────────────
-
 class _AchievementCard extends StatelessWidget {
   final UserAchievementWithDefinition item;
 
@@ -248,7 +246,6 @@ class _AchievementCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Icône type
             Container(
               width: 48,
               height: 48,
@@ -266,7 +263,6 @@ class _AchievementCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
 
-            // Contenu
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,13 +281,11 @@ class _AchievementCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // Badge tier
                       _Badge(
                           text: tierName,
                           fg: tierColor,
                           bg: tierColor.withOpacity(0.1)),
                       const SizedBox(width: 5),
-                      // Badge points
                       _Badge(
                           text: '+${def.rewardPoints} pts',
                           fg: Colors.amber.shade800,
@@ -306,7 +300,6 @@ class _AchievementCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
 
-                  // Barre de progression
                   ClipRRect(
                     borderRadius: BorderRadius.circular(3),
                     child: LinearProgressIndicator(

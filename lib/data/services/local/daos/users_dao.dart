@@ -57,7 +57,6 @@ class UsersDao extends DatabaseAccessor<AppDatabase> with _$UsersDaoMixin {
   }) async {
     final user = await getUser(localId);
     if (user == null) return;
-    // Prend le max des points pour ne pas écraser des points locaux non encore poussés
     final mergedPoints = points != null ? max(user.points, points) : user.points;
     await updateUser(user.copyWith(
       points: mergedPoints,

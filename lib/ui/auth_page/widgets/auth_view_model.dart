@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 enum AuthStatus { unauthenticated, authenticated, loading, error }
 
 class AuthViewModel extends ChangeNotifier {
-  AuthStatus _status = AuthStatus.authenticated; // Par défaut authentifié pour le mode local
+  AuthStatus _status = AuthStatus.authenticated;
   AuthStatus get status => _status;
 
   String? _errorMessage;
@@ -14,7 +14,6 @@ class AuthViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    // Simulation d'une connexion locale
     await Future.delayed(const Duration(seconds: 1));
     _status = AuthStatus.authenticated;
     notifyListeners();

@@ -2,6 +2,7 @@ import 'package:birdid/data/services/local/app_database.dart';
 import 'package:birdid/data/services/remote/observation_sync_service.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/terms_page.dart';
+import 'package:birdid/ui/auth_page/privacy_policy_page.dart';
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/bird_catalog_page/bird_catalog_page.dart';
 import 'package:birdid/ui/bird_catalog_page/view_models/bird_catalog_view_model.dart';
@@ -103,8 +104,6 @@ class _ProfilePageState extends State<ProfilePage> {
           _lastSyncSuccess = true;
         });
         await _loadStats();
-        // Recharge la collection (vus/à découvrir) : le pull peut avoir ajouté
-        // des observations sur des oiseaux jamais vus localement.
         await context.read<BirdCatalogViewModel>().load();
         messenger.showSnackBar(
           const SnackBar(
@@ -178,7 +177,6 @@ class _ProfilePageState extends State<ProfilePage> {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
           child: Column(
             children: [
-              // Avatar
               GestureDetector(
                 onTap: _changeProfilePicture,
                 child: Stack(
@@ -219,7 +217,6 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 14),
 
-              // Nom
               Text(
                 isAuthenticated
                     ? (authViewModel.userName ?? 'Utilisateur')
@@ -233,7 +230,6 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 6),
 
-              // Badge statut
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -251,7 +247,6 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 24),
 
-              // Stats
               IntrinsicHeight(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -342,7 +337,6 @@ class _ProfilePageState extends State<ProfilePage> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
-          // Groupe principal
           _buildCard([
             _buildTile(
               icon: Icons.person_outline,
@@ -369,13 +363,20 @@ class _ProfilePageState extends State<ProfilePage> {
               onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const TermsPage())),
             ),
+            _buildDivider(),
+            _buildTile(
+              icon: Icons.privacy_tip_outlined,
+              iconColor: Colors.purple.shade400,
+              title: 'Politique de confidentialité',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const PrivacyPolicyPage())),
+            ),
           ]),
 
           const SizedBox(height: 16),
           _buildLevelCard(),
           const SizedBox(height: 16),
 
-          // Bouton connexion / déconnexion
           if (isAuthenticated)
             _buildCard([
               _buildTile(
