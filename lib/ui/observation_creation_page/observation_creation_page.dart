@@ -32,8 +32,6 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
     super.initState();
     final viewModel = context.read<ObservationCreationViewModel>();
     dateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(viewModel.selectedDate));
-    // TimeOfDay.format(context) a besoin de MaterialLocalizations, dont la dépendance ne
-    // peut être établie qu'à partir de didChangeDependencies (pas dans initState).
     timeController = TextEditingController();
     locationController = TextEditingController(text: viewModel.location);
     noteController = TextEditingController(text: viewModel.note)

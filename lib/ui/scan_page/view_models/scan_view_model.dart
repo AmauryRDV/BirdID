@@ -30,7 +30,6 @@ class ScanViewModel extends ChangeNotifier {
     try {
       _interpreter = await Interpreter.fromAsset('assets/models/bird_model_V0-8.tflite');
 
-      // 🔍 DEBUG : affiche la shape du modèle
       final inputShape = _interpreter!.getInputTensor(0).shape;
       debugPrint("✅ Modèle chargé. Input shape: $inputShape");
 
@@ -138,15 +137,12 @@ class ScanViewModel extends ChangeNotifier {
         return null;
       }
 
-      // ✅ Resize en 300×300 (EfficientNet-B3)
       img.Image resizedImage = img.copyResize(
         originalImage,
         width: 300,
         height: 300,
       );
 
-      // ✅ Pixels BRUTS [0,255] — PAS de division par 255
-      // (preprocess_input d'EfficientNet est quasi identité, normalisation interne)
       var input = List.generate(1, (i) =>
           List.generate(300, (y) =>
               List.generate(300, (x) {
@@ -174,7 +170,6 @@ class ScanViewModel extends ChangeNotifier {
       debugPrint("📊 Probabilities length: ${probabilities.length}");
       debugPrint("📊 Labels length: ${_labels!.length}");
 
-      // ✅ Mapping par NOM SCIENTIFIQUE (ordre des labels = ordre Keras)
       List<Map<String, dynamic>> finalResults = [];
 
       for (int i = 0; i < probabilities.length; i++) {
@@ -182,7 +177,6 @@ class ScanViewModel extends ChangeNotifier {
 
         final sciName = _labels![i].trim();
 
-        // Cherche l'oiseau par nom scientifique
         final bird = _birds!.firstWhere(
               (b) => b.latinBirdName.toLowerCase() == sciName.toLowerCase(),
           orElse: () {
@@ -199,12 +193,11 @@ class ScanViewModel extends ChangeNotifier {
 
       finalResults.sort((a, b) => b['prob'].compareTo(a['prob']));
 
-      // Debug : affiche le top 3
       debugPrint("🏆 TOP 3:");
       for (int i = 0; i < finalResults.take(3).length; i++) {
         final res = finalResults[i];
         debugPrint(
-            "   ${i + 1}. ${res['bird'].birdName} " // <-- Corrigé ici
+            "   ${i + 1}. ${res['bird'].birdName} "
                 "(${res['bird'].latinBirdName}) - ${(res['prob'] * 100).toStringAsFixed(1)}%"
         );
 

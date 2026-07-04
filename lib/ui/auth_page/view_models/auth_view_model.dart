@@ -46,8 +46,6 @@ class AuthViewModel extends ChangeNotifier {
       final rawId = await _storageService.getUserId();
       _userId = rawId != null ? int.tryParse(rawId) : null;
       _status = AuthStatus.authenticated;
-      // Déclenche le même rechargement (observations/points/succès) que lors d'un
-      // login explicite : voir ProfilePage._runSync, sûr grâce au merge par max().
       _justLoggedIn = true;
       notifyListeners();
       developer.log('Session restaurée: $_userName (id: $_userId)');
@@ -72,7 +70,6 @@ class AuthViewModel extends ChangeNotifier {
           return true;
         }
       }
-      // Refresh token expired → déconnexion
       await signOut();
       return false;
     } catch (e) {

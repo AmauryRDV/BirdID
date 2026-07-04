@@ -11,8 +11,6 @@ import 'package:birdid/core/app_colors.dart';
 class NotebookPage extends StatelessWidget {
   const NotebookPage({super.key});
 
-  // ── Date helpers ────────────────────────────────────────────────────────────
-
   String _formatDateLabel(String key) {
     final date = DateTime.parse(key);
     final today = DateTime.now();
@@ -38,8 +36,6 @@ class NotebookPage extends StatelessWidget {
 
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
-
-  // ── Build ────────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +95,6 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── Header ───────────────────────────────────────────────────────────────────
-
   Widget _buildHeader(int totalObs, int uniqueSpecies) {
     return SliverToBoxAdapter(
       child: Container(
@@ -153,15 +147,12 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── Toolbar (sort + view toggle) ─────────────────────────────────────────────
-
   Widget _buildToolbar(BuildContext context, NotebookViewModel viewModel) {
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
         child: Row(
           children: [
-            // Sort toggle
             Expanded(
               child: InkWell(
                 onTap: viewModel.toggleSortOrder,
@@ -206,11 +197,9 @@ class NotebookPage extends StatelessWidget {
             ),
             const SizedBox(width: 8),
 
-            // Sync button (visible uniquement si connecté)
             _SyncButton(viewModel: viewModel),
             const SizedBox(width: 8),
 
-            // View toggle
             _ViewToggleButton(
               icon: viewModel.isGridView
                   ? Icons.view_list_outlined
@@ -223,8 +212,6 @@ class NotebookPage extends StatelessWidget {
       ),
     );
   }
-
-  // ── Date header ──────────────────────────────────────────────────────────────
 
   Widget _buildDateHeader(String key) {
     return SliverToBoxAdapter(
@@ -255,8 +242,6 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── Grid view ────────────────────────────────────────────────────────────────
-
   Widget _buildGrid(BuildContext context, List<Observation> observations,
       NotebookViewModel viewModel) {
     return SliverPadding(
@@ -276,8 +261,6 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── List view ────────────────────────────────────────────────────────────────
-
   Widget _buildList(BuildContext context, List<Observation> observations,
       NotebookViewModel viewModel) {
     return SliverPadding(
@@ -293,8 +276,6 @@ class NotebookPage extends StatelessWidget {
       ),
     );
   }
-
-  // ── Empty state ──────────────────────────────────────────────────────────────
 
   Widget _buildEmptyState(BuildContext context) {
     return Center(
@@ -348,8 +329,6 @@ class NotebookPage extends StatelessWidget {
   }
 }
 
-// ── Grid card ─────────────────────────────────────────────────────────────────
-
 class _GridCard extends StatelessWidget {
   final Observation obs;
   final NotebookViewModel viewModel;
@@ -369,7 +348,6 @@ class _GridCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Photo ou placeholder
             obs.media != null
                 ? Image.file(
                     File(obs.media!),
@@ -378,7 +356,6 @@ class _GridCard extends StatelessWidget {
                   )
                 : _GridPlaceholder(),
 
-            // Gradient + nom en bas
             Positioned(
               bottom: 0,
               left: 0,
@@ -430,8 +407,6 @@ class _GridPlaceholder extends StatelessWidget {
   }
 }
 
-// ── List card ─────────────────────────────────────────────────────────────────
-
 class _ListCard extends StatelessWidget {
   final Observation obs;
   final NotebookViewModel viewModel;
@@ -462,7 +437,6 @@ class _ListCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Thumbnail
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(14)),
@@ -480,7 +454,6 @@ class _ListCard extends StatelessWidget {
               ),
             ),
 
-            // Infos
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -565,8 +538,6 @@ class _ListPlaceholder extends StatelessWidget {
   }
 }
 
-// ── Helpers widgets ───────────────────────────────────────────────────────────
-
 class _StatPill extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -632,8 +603,6 @@ class _ViewToggleButton extends StatelessWidget {
   );
   }
 }
-
-// ── Sync button ───────────────────────────────────────────────────────────────
 
 class _SyncButton extends StatelessWidget {
   final NotebookViewModel viewModel;

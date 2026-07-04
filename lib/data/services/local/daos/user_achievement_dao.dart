@@ -25,7 +25,6 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
       (select(userAchievements)..where((t) => t.userId.equals(userId) & t.achievementId.equals(achId)))
           .getSingleOrNull();
 
-  /// Récupère tous les succès d'un utilisateur avec les détails du succès (Nom, Cible, Type)
   Future<List<UserAchievementWithDefinition>> getUserAchievementsWithDefinitions(int userId) async {
     final query = select(userAchievements).join([
       innerJoin(achievements, achievements.id.equalsExp(userAchievements.achievementId)),
@@ -40,7 +39,6 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
     }).toList();
   }
 
-  /// Met à jour la progression et vérifie si le succès doit être débloqué
   Future<void> updateProgress(int id, int progress, bool isUnlocked) async {
     await (update(userAchievements)..where((t) => t.id.equals(id))).write(
       UserAchievementsCompanion(
@@ -51,9 +49,6 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Fusionne la progression distante avec la progression locale sans jamais régresser
-  /// (même principe que UsersDao.updateFromRemote pour les points) : on garde le max
-  /// de progression, l'état débloqué le plus avancé, et la date de déblocage la plus ancienne.
   Future<void> mergeFromRemote(
     int userId,
     int achievementId, {
