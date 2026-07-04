@@ -6,14 +6,8 @@ import '../../../data/services/AuthStorageService.dart';
 enum AuthStatus { unknown, authenticated, unauthenticated, loading, error }
 
 class AuthViewModel extends ChangeNotifier {
-  final AuthStorageService _storageService = AuthStorageService();
-
-  final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'https://birdid-api.onrender.com',
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    validateStatus: (status) => status! < 500,
-  ));
+  final AuthStorageService _storageService;
+  final Dio _dio;
 
   AuthStatus _status = AuthStatus.unauthenticated;
   AuthStatus get status => _status;
@@ -34,7 +28,15 @@ class AuthViewModel extends ChangeNotifier {
   bool get justLoggedIn => _justLoggedIn;
   void consumeJustLoggedIn() => _justLoggedIn = false;
 
-  AuthViewModel() {
+  AuthViewModel({AuthStorageService? storageService, Dio? dio})
+      : _storageService = storageService ?? AuthStorageService(),
+        _dio = dio ??
+            Dio(BaseOptions(
+              baseUrl: 'https://birdid-api.onrender.com',
+              connectTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+              validateStatus: (status) => status! < 500,
+            )) {
     checkAuthStatus();
   }
 

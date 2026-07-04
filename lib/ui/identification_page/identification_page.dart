@@ -134,32 +134,8 @@ class IdentificationPage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (navigatorContext) =>
-                                    ChangeNotifierProvider(
-                                  create: (BuildContext vmContext) {
-                                    final appDatabase =
-                                        Provider.of<AppDatabase>(
-                                            navigatorContext,
-                                            listen: false);
-                                    final observationRepository =
-                                        ObservationRepository(appDatabase);
-                                    final achievementService =
-                                        AchievementService(appDatabase);
-                                    return ObservationCreationViewModel(
-                                        observationRepository,
-                                        achievementService);
-                                  },
-                                  child: ObservationCreationPage(
-                                    imageFile: imageFile,
-                                    birdData: mainBird.toJson(),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                          onPressed: () => _navigateToObservationCreation(
+                              context, imageFile, mainBird.toJson()),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue.shade700,
                             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -195,7 +171,7 @@ class IdentificationPage extends StatelessWidget {
                     const SizedBox(height: 10),
                     ...results.skip(1).map((res) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _SpeciesRow(result: res),
+                          child: _SpeciesRow(result: res, imageFile: imageFile),
                         )),
                   ],
                   const SizedBox(height: 30),
@@ -261,6 +237,28 @@ class IdentificationPage extends StatelessWidget {
   }
 }
 
+void _navigateToObservationCreation(
+    BuildContext context, File imageFile, Map<String, dynamic> birdData) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (navigatorContext) => ChangeNotifierProvider(
+        create: (BuildContext vmContext) {
+          final appDatabase =
+              Provider.of<AppDatabase>(navigatorContext, listen: false);
+          final observationRepository = ObservationRepository(appDatabase);
+          final achievementService = AchievementService(appDatabase);
+          return ObservationCreationViewModel(
+              observationRepository, achievementService);
+        },
+        child: ObservationCreationPage(
+          imageFile: imageFile,
+          birdData: birdData,
+        ),
+      ),
+    ),
+  );
+}
+
 class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String text;
@@ -307,8 +305,9 @@ class _InfoCard extends StatelessWidget {
 
 class _SpeciesRow extends StatelessWidget {
   final Map<String, dynamic> result;
+  final File imageFile;
 
-  const _SpeciesRow({required this.result});
+  const _SpeciesRow({required this.result, required this.imageFile});
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +353,8 @@ class _SpeciesRow extends StatelessWidget {
             ),
           ),
           OutlinedButton(
-            onPressed: () {},
+            onPressed: () =>
+                _navigateToObservationCreation(context, imageFile, bird.toJson()),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: Colors.blue.shade200),
               shape: RoundedRectangleBorder(

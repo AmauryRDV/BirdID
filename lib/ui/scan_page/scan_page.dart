@@ -24,11 +24,6 @@ class ScanPage extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.add_to_drive_outlined),
-                title: const Text('Google drive'),
-                onTap: () {},
-              ),
             ],
           ),
         );
