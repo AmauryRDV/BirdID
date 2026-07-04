@@ -3,6 +3,8 @@ import 'package:birdid/data/services/remote/observation_sync_service.dart';
 import 'package:birdid/ui/auth_page/auth_page.dart';
 import 'package:birdid/ui/auth_page/terms_page.dart';
 import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
+import 'package:birdid/ui/bird_catalog_page/bird_catalog_page.dart';
+import 'package:birdid/ui/bird_catalog_page/view_models/bird_catalog_view_model.dart';
 import 'package:birdid/ui/profile_page/account_page.dart';
 import 'package:birdid/utils/rank_utils.dart';
 import 'package:flutter/material.dart';
@@ -101,6 +103,9 @@ class _ProfilePageState extends State<ProfilePage> {
           _lastSyncSuccess = true;
         });
         await _loadStats();
+        // Recharge la collection (vus/à découvrir) : le pull peut avoir ajouté
+        // des observations sur des oiseaux jamais vus localement.
+        await context.read<BirdCatalogViewModel>().load();
         messenger.showSnackBar(
           const SnackBar(
             content: Text('Synchronisation terminée'),
@@ -347,6 +352,14 @@ class _ProfilePageState extends State<ProfilePage> {
                 builder: (_) =>
                     AccountPage(profileImage: _currentProfileImage),
               )),
+            ),
+            _buildDivider(),
+            _buildTile(
+              icon: Icons.flutter_dash,
+              iconColor: Colors.teal.shade600,
+              title: 'Oiseaux vus / à découvrir',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const BirdCatalogPage())),
             ),
             _buildDivider(),
             _buildTile(
