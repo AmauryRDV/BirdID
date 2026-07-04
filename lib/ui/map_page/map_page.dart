@@ -86,6 +86,7 @@ class _MapPageState extends State<MapPage> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      cacheHeight: 600,
                       errorBuilder: (_, __, ___) => _ImagePlaceholder(),
                     ),
                   ),

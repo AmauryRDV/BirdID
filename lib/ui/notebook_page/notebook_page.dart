@@ -7,6 +7,7 @@ import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/notebook_page/detail_view.dart';
 import 'package:birdid/core/app_colors.dart';
+import 'package:birdid/ui/common_widgets/bird_photo_placeholder.dart';
 
 class NotebookPage extends StatelessWidget {
   const NotebookPage({super.key});
@@ -352,9 +353,17 @@ class _GridCard extends StatelessWidget {
                 ? Image.file(
                     File(obs.media!),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _GridPlaceholder(),
+                    cacheWidth: 300,
+                    cacheHeight: 300,
+                    errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
+                        iconSize: 32,
+                        background: Colors.blue.shade50,
+                        iconColor: Colors.blue.shade200),
                   )
-                : _GridPlaceholder(),
+                : BirdPhotoPlaceholder(
+                    iconSize: 32,
+                    background: Colors.blue.shade50,
+                    iconColor: Colors.blue.shade200),
 
             Positioned(
               bottom: 0,
@@ -393,17 +402,6 @@ class _GridCard extends StatelessWidget {
       ),
     ),
   );
-  }
-}
-
-class _GridPlaceholder extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.blue.shade50,
-      child: Icon(Icons.flutter_dash,
-          size: 32, color: Colors.blue.shade200),
-    );
   }
 }
 
@@ -447,10 +445,17 @@ class _ListCard extends StatelessWidget {
                     ? Image.file(
                         File(obs.media!),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            _ListPlaceholder(),
+                        cacheWidth: 240,
+                        cacheHeight: 240,
+                        errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
+                            iconSize: 32,
+                            background: Colors.blue.shade50,
+                            iconColor: Colors.blue.shade200),
                       )
-                    : _ListPlaceholder(),
+                    : BirdPhotoPlaceholder(
+                        iconSize: 32,
+                        background: Colors.blue.shade50,
+                        iconColor: Colors.blue.shade200),
               ),
             ),
 
@@ -527,16 +532,6 @@ class _ListCard extends StatelessWidget {
   }
 }
 
-class _ListPlaceholder extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.blue.shade50,
-      child: Icon(Icons.flutter_dash,
-          size: 32, color: Colors.blue.shade200),
-    );
-  }
-}
 
 class _StatPill extends StatelessWidget {
   final IconData icon;

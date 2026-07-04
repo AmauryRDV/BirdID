@@ -1,6 +1,8 @@
 import 'package:birdid/data/services/local/daos/user_achievement_dao.dart';
 import 'package:birdid/domain/models/achievement_type.dart';
 import 'package:birdid/ui/achievement_page/view_models/achievements_view_model.dart';
+import 'package:birdid/ui/common_widgets/gradient_progress_header.dart';
+import 'package:birdid/ui/common_widgets/section_label.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -34,7 +36,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
                     if (vm.unlockedCount > 0) ...[
                       SliverToBoxAdapter(
-                          child: _sectionLabel('DÉBLOQUÉS', vm.unlockedCount)),
+                          child: SectionLabel(
+                              label: 'DÉBLOQUÉS', count: vm.unlockedCount)),
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList(
@@ -52,7 +55,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
                     if (vm.lockedCount > 0) ...[
                       SliverToBoxAdapter(
-                          child: _sectionLabel('À DÉBLOQUER', vm.lockedCount)),
+                          child: SectionLabel(
+                              label: 'À DÉBLOQUER', count: vm.lockedCount)),
                       SliverPadding(
                         padding:
                             const EdgeInsets.fromLTRB(16, 0, 16, 32),
@@ -79,98 +83,23 @@ class _AchievementsPageState extends State<AchievementsPage> {
     final progress =
         vm.totalCount > 0 ? vm.unlockedCount / vm.totalCount : 0.0;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue.shade900, Colors.blue.shade600],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.emoji_events,
-                    color: Colors.white, size: 28),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Mes Succès',
-                style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${vm.unlockedCount} / ${vm.totalCount} débloqués  ·  +${vm.totalRewardPoints} pts gagnés',
-                style: TextStyle(
-                    fontSize: 13, color: Colors.white.withOpacity(0.8)),
-              ),
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: progress),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOut,
-                  builder: (_, v, __) => LinearProgressIndicator(
-                    value: v,
-                    minHeight: 6,
-                    backgroundColor: Colors.white.withOpacity(0.2),
-                    valueColor:
-                        const AlwaysStoppedAnimation(Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String label, int count) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      child: Row(
+    return GradientProgressHeader(
+      icon: Icons.emoji_events,
+      subtitle: Column(
         children: [
-          Text(
-            label,
+          const Text(
+            'Mes Succès',
             style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: Colors.grey.shade500,
-                letterSpacing: 1.2),
+                fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$count',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade600),
-            ),
+          const SizedBox(height: 4),
+          Text(
+            '${vm.unlockedCount} / ${vm.totalCount} débloqués  ·  +${vm.totalRewardPoints} pts gagnés',
+            style: TextStyle(fontSize: 13, color: Colors.white.withOpacity(0.8)),
           ),
         ],
       ),
+      progress: progress,
     );
   }
 }
