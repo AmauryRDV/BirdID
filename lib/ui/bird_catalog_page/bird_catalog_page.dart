@@ -187,17 +187,4 @@ class _BirdGridCard extends StatelessWidget {
       ),
     );
   }
-
-  Widget _placeholder() {
-    if (!seen) {
-      return Container(
-        color: Colors.grey.shade300,
-        child: Icon(Icons.flutter_dash, size: 30, color: Colors.grey.shade400),
-      );
-    }
-    return Container(
-      color: Colors.blue.shade50,
-      child: Icon(Icons.flutter_dash, size: 32, color: Colors.blue.shade200),
-    );
-  }
 }
