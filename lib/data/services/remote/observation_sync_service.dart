@@ -35,14 +35,15 @@ class ObservationSyncService {
     validateStatus: (status) => status != null && status < 500,
   ));
 
-  ObservationSyncService(this._database, String token)
-      : _dio = Dio(BaseOptions(
-          baseUrl: _baseUrl,
-          headers: {'Authorization': 'Bearer $token'},
-          connectTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(seconds: 60),
-          validateStatus: (status) => status != null && status < 500,
-        ));
+  ObservationSyncService(this._database, String token, {Dio? dio})
+      : _dio = dio ??
+            Dio(BaseOptions(
+              baseUrl: _baseUrl,
+              headers: {'Authorization': 'Bearer $token'},
+              connectTimeout: const Duration(seconds: 60),
+              receiveTimeout: const Duration(seconds: 60),
+              validateStatus: (status) => status != null && status < 500,
+            ));
 
   Future<SyncResult> syncAll({int? remoteUserId}) async {
     final unsynced = await _database.observationsDao.getUnsyncedObservations();
