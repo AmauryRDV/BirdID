@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   drift: ^2.30.0
   path: ^1.9.1
-  path_provider: ^2.1.5
+  path_provider: ^2.1.6
   provider: ^6.1.2
   curved_labeled_navigation_bar: ^2.0.6
   dio: ^5.9.0
