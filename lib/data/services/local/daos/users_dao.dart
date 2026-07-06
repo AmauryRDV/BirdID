@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/user_table.dart';
@@ -40,5 +41,27 @@ class UsersDao extends DatabaseAccessor<AppDatabase> with _$UsersDaoMixin {
       final updated = user.copyWith(points: user.points + points);
       await updateUser(updated);
     }
+  }
+
+  Future<void> updateAvatar(int userId, String avatar) async {
+    final user = await getUser(userId);
+    if (user != null) {
+      await updateUser(user.copyWith(avatar: Value(avatar)));
+    }
+  }
+
+  Future<void> updateFromRemote(int localId, {
+    int? points,
+    String? note,
+    String? avatar,
+  }) async {
+    final user = await getUser(localId);
+    if (user == null) return;
+    final mergedPoints = points != null ? max(user.points, points) : user.points;
+    await updateUser(user.copyWith(
+      points: mergedPoints,
+      note: note != null ? Value(note) : const Value.absent(),
+      avatar: (avatar != null && avatar != '0') ? Value(avatar) : const Value.absent(),
+    ));
   }
 }

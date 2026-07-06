@@ -7,11 +7,10 @@ import 'package:birdid/ui/auth_page/view_models/auth_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/notebook_page/detail_view.dart';
 import 'package:birdid/core/app_colors.dart';
+import 'package:birdid/ui/common_widgets/bird_photo_placeholder.dart';
 
 class NotebookPage extends StatelessWidget {
   const NotebookPage({super.key});
-
-  // ── Date helpers ────────────────────────────────────────────────────────────
 
   String _formatDateLabel(String key) {
     final date = DateTime.parse(key);
@@ -38,8 +37,6 @@ class NotebookPage extends StatelessWidget {
 
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
-
-  // ── Build ────────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -93,12 +90,11 @@ class NotebookPage extends StatelessWidget {
         ),
         backgroundColor: AppColors.secondary,
         shape: const CircleBorder(),
+        tooltip: 'Scanner un oiseau',
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
-
-  // ── Header ───────────────────────────────────────────────────────────────────
 
   Widget _buildHeader(int totalObs, int uniqueSpecies) {
     return SliverToBoxAdapter(
@@ -152,15 +148,12 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── Toolbar (sort + view toggle) ─────────────────────────────────────────────
-
   Widget _buildToolbar(BuildContext context, NotebookViewModel viewModel) {
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
         child: Row(
           children: [
-            // Sort toggle
             Expanded(
               child: InkWell(
                 onTap: viewModel.toggleSortOrder,
@@ -205,15 +198,14 @@ class NotebookPage extends StatelessWidget {
             ),
             const SizedBox(width: 8),
 
-            // Sync button (visible uniquement si connecté)
             _SyncButton(viewModel: viewModel),
             const SizedBox(width: 8),
 
-            // View toggle
             _ViewToggleButton(
               icon: viewModel.isGridView
                   ? Icons.view_list_outlined
                   : Icons.grid_view_outlined,
+              label: viewModel.isGridView ? 'Afficher en liste' : 'Afficher en grille',
               onTap: viewModel.toggleViewMode,
             ),
           ],
@@ -221,8 +213,6 @@ class NotebookPage extends StatelessWidget {
       ),
     );
   }
-
-  // ── Date header ──────────────────────────────────────────────────────────────
 
   Widget _buildDateHeader(String key) {
     return SliverToBoxAdapter(
@@ -253,8 +243,6 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── Grid view ────────────────────────────────────────────────────────────────
-
   Widget _buildGrid(BuildContext context, List<Observation> observations,
       NotebookViewModel viewModel) {
     return SliverPadding(
@@ -274,8 +262,6 @@ class NotebookPage extends StatelessWidget {
     );
   }
 
-  // ── List view ────────────────────────────────────────────────────────────────
-
   Widget _buildList(BuildContext context, List<Observation> observations,
       NotebookViewModel viewModel) {
     return SliverPadding(
@@ -291,8 +277,6 @@ class NotebookPage extends StatelessWidget {
       ),
     );
   }
-
-  // ── Empty state ──────────────────────────────────────────────────────────────
 
   Widget _buildEmptyState(BuildContext context) {
     return Center(
@@ -346,8 +330,6 @@ class NotebookPage extends StatelessWidget {
   }
 }
 
-// ── Grid card ─────────────────────────────────────────────────────────────────
-
 class _GridCard extends StatelessWidget {
   final Observation obs;
   final NotebookViewModel viewModel;
@@ -356,23 +338,33 @@ class _GridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      label: 'Observation : ${obs.birdName}',
+      hint: 'Double-tap pour voir le détail',
+      button: true,
+      child: GestureDetector(
       onTap: () => viewModel.selectObservation(obs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Photo ou placeholder
             obs.media != null
                 ? Image.file(
                     File(obs.media!),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _GridPlaceholder(),
+                    cacheWidth: 300,
+                    cacheHeight: 300,
+                    errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
+                        iconSize: 32,
+                        background: Colors.blue.shade50,
+                        iconColor: Colors.blue.shade200),
                   )
-                : _GridPlaceholder(),
+                : BirdPhotoPlaceholder(
+                    iconSize: 32,
+                    background: Colors.blue.shade50,
+                    iconColor: Colors.blue.shade200),
 
-            // Gradient + nom en bas
             Positioned(
               bottom: 0,
               left: 0,
@@ -408,22 +400,10 @@ class _GridCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
-
-class _GridPlaceholder extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.blue.shade50,
-      child: Icon(Icons.flutter_dash,
-          size: 32, color: Colors.blue.shade200),
-    );
-  }
-}
-
-// ── List card ─────────────────────────────────────────────────────────────────
 
 class _ListCard extends StatelessWidget {
   final Observation obs;
@@ -436,7 +416,11 @@ class _ListCard extends StatelessWidget {
     final timeStr =
         '${obs.hour.hour.toString().padLeft(2, '0')}:${obs.hour.minute.toString().padLeft(2, '0')}';
 
-    return GestureDetector(
+    return Semantics(
+      label: 'Observation : ${obs.birdName}, ${obs.latinBirdName}, à $timeStr',
+      hint: 'Double-tap pour voir le détail',
+      button: true,
+      child: GestureDetector(
       onTap: () => viewModel.selectObservation(obs),
       child: Container(
         decoration: BoxDecoration(
@@ -451,7 +435,6 @@ class _ListCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Thumbnail
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(14)),
@@ -462,14 +445,20 @@ class _ListCard extends StatelessWidget {
                     ? Image.file(
                         File(obs.media!),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            _ListPlaceholder(),
+                        cacheWidth: 240,
+                        cacheHeight: 240,
+                        errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
+                            iconSize: 32,
+                            background: Colors.blue.shade50,
+                            iconColor: Colors.blue.shade200),
                       )
-                    : _ListPlaceholder(),
+                    : BirdPhotoPlaceholder(
+                        iconSize: 32,
+                        background: Colors.blue.shade50,
+                        iconColor: Colors.blue.shade200),
               ),
             ),
 
-            // Infos
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -538,22 +527,11 @@ class _ListCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
-class _ListPlaceholder extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.blue.shade50,
-      child: Icon(Icons.flutter_dash,
-          size: 32, color: Colors.blue.shade200),
-    );
-  }
-}
-
-// ── Helpers widgets ───────────────────────────────────────────────────────────
 
 class _StatPill extends StatelessWidget {
   final IconData icon;
@@ -590,12 +568,16 @@ class _StatPill extends StatelessWidget {
 class _ViewToggleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final String label;
 
-  const _ViewToggleButton({required this.icon, required this.onTap});
+  const _ViewToggleButton({required this.icon, required this.onTap, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 40,
@@ -612,11 +594,10 @@ class _ViewToggleButton extends StatelessWidget {
         ),
         child: Icon(icon, size: 20, color: Colors.blue.shade700),
       ),
-    );
+    ),
+  );
   }
 }
-
-// ── Sync button ───────────────────────────────────────────────────────────────
 
 class _SyncButton extends StatelessWidget {
   final NotebookViewModel viewModel;
@@ -654,7 +635,20 @@ class _SyncButton extends StatelessWidget {
           icon = Icons.cloud_done_outlined;
         }
 
-        return GestureDetector(
+        final syncLabel = isSyncing
+            ? 'Synchronisation en cours'
+            : isSuccess
+                ? 'Synchronisation réussie'
+                : isError
+                    ? 'Erreur de synchronisation, appuyer pour réessayer'
+                    : unsyncedCount > 0
+                        ? 'Synchroniser $unsyncedCount observation${unsyncedCount > 1 ? 's' : ''}'
+                        : 'Tout est synchronisé';
+
+        return Semantics(
+          label: syncLabel,
+          button: !isSyncing,
+          child: GestureDetector(
           onTap: isSyncing
               ? null
               : () async {
@@ -726,7 +720,7 @@ class _SyncButton extends StatelessWidget {
                 ),
             ],
           ),
-        );
+        ));
       },
     );
   }

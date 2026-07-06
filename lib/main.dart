@@ -5,6 +5,7 @@ import 'package:birdid/ui/map_page/view_models/map_view_model.dart';
 import 'package:birdid/ui/notebook_page/view_models/notebook_view_model.dart';
 import 'package:birdid/ui/scan_page/view_models/scan_view_model.dart';
 import 'package:birdid/ui/achievement_page/view_models/achievements_view_model.dart';
+import 'package:birdid/ui/bird_catalog_page/view_models/bird_catalog_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'data/repositories/bird_repository.dart';
@@ -45,6 +46,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => NotebookViewModel(database)),
         ChangeNotifierProvider(create: (context) => MapViewModel(context.read<AppDatabase>())),
         ChangeNotifierProvider(create: (context) => AchievementsViewModel(context.read<AppDatabase>())),
+        ChangeNotifierProvider(create: (context) => BirdCatalogViewModel(context.read<AppDatabase>())),
         Provider<AppDatabase>(create: (context) => database),
         Provider<BirdRepository>(create: (context) => BirdRepository(database)),
       ],

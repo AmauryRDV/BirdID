@@ -64,7 +64,6 @@ class _MapPageState extends State<MapPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Drag handle
               Padding(
                 padding: const EdgeInsets.only(top: 10, bottom: 4),
                 child: Container(
@@ -77,7 +76,6 @@ class _MapPageState extends State<MapPage> {
                 ),
               ),
 
-              // Photo
               if (obs.media != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
@@ -88,6 +86,7 @@ class _MapPageState extends State<MapPage> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      cacheHeight: 600,
                       errorBuilder: (_, __, ___) => _ImagePlaceholder(),
                     ),
                   ),
@@ -103,7 +102,6 @@ class _MapPageState extends State<MapPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Nom
                     Text(
                       obs.birdName,
                       style: TextStyle(
@@ -121,7 +119,6 @@ class _MapPageState extends State<MapPage> {
                     ),
                     const SizedBox(height: 12),
 
-                    // Infos
                     _InfoRow(
                       icon: Icons.calendar_today_outlined,
                       text: DateFormat('d MMM yyyy').format(obs.date),
@@ -142,7 +139,6 @@ class _MapPageState extends State<MapPage> {
 
                     const SizedBox(height: 16),
 
-                    // Bouton
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -220,14 +216,21 @@ class _MapPageState extends State<MapPage> {
             children: [
               TileLayer(
                 urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                subdomains: const ['a', 'b', 'c', 'd'],
                 userAgentPackageName: 'com.example.birdid',
               ),
               MarkerLayer(markers: viewModel.markers),
+              RichAttributionWidget(
+                alignment: AttributionAlignment.bottomLeft,
+                attributions: [
+                  TextSourceAttribution('OpenStreetMap contributors'),
+                  TextSourceAttribution('CARTO'),
+                ],
+              ),
             ],
           ),
 
-          // Badge compteur en haut
           if (!widget.isSelecting)
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
@@ -268,8 +271,6 @@ class _MapPageState extends State<MapPage> {
     );
   }
 }
-
-// ── Widgets helpers ───────────────────────────────────────────────────────────
 
 class _MapChip extends StatelessWidget {
   final IconData icon;

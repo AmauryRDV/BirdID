@@ -6,14 +6,8 @@ import '../../../data/services/AuthStorageService.dart';
 enum AuthStatus { unknown, authenticated, unauthenticated, loading, error }
 
 class AuthViewModel extends ChangeNotifier {
-  final AuthStorageService _storageService = AuthStorageService();
-
-  final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'https://birdid-api.onrender.com',
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    validateStatus: (status) => status! < 500,
-  ));
+  final AuthStorageService _storageService;
+  final Dio _dio;
 
   AuthStatus _status = AuthStatus.unauthenticated;
   AuthStatus get status => _status;
@@ -30,7 +24,19 @@ class AuthViewModel extends ChangeNotifier {
   String? _userName;
   String? get userName => _userName;
 
-  AuthViewModel() {
+  bool _justLoggedIn = false;
+  bool get justLoggedIn => _justLoggedIn;
+  void consumeJustLoggedIn() => _justLoggedIn = false;
+
+  AuthViewModel({AuthStorageService? storageService, Dio? dio})
+      : _storageService = storageService ?? AuthStorageService(),
+        _dio = dio ??
+            Dio(BaseOptions(
+              baseUrl: 'https://birdid-api.onrender.com',
+              connectTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+              validateStatus: (status) => status! < 500,
+            )) {
     checkAuthStatus();
   }
 
@@ -42,6 +48,7 @@ class AuthViewModel extends ChangeNotifier {
       final rawId = await _storageService.getUserId();
       _userId = rawId != null ? int.tryParse(rawId) : null;
       _status = AuthStatus.authenticated;
+      _justLoggedIn = true;
       notifyListeners();
       developer.log('Session restaurée: $_userName (id: $_userId)');
       await refreshAccessToken();
@@ -65,7 +72,6 @@ class AuthViewModel extends ChangeNotifier {
           return true;
         }
       }
-      // Refresh token expired → déconnexion
       await signOut();
       return false;
     } catch (e) {
@@ -104,6 +110,7 @@ class AuthViewModel extends ChangeNotifier {
         }
 
         _status = AuthStatus.authenticated;
+        _justLoggedIn = true;
         developer.log('Connexion réussie et tokens sauvegardés');
       } else {
         _status = AuthStatus.error;

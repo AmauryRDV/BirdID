@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/user_achievement_table.dart';
@@ -24,7 +25,6 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
       (select(userAchievements)..where((t) => t.userId.equals(userId) & t.achievementId.equals(achId)))
           .getSingleOrNull();
 
-  /// Récupère tous les succès d'un utilisateur avec les détails du succès (Nom, Cible, Type)
   Future<List<UserAchievementWithDefinition>> getUserAchievementsWithDefinitions(int userId) async {
     final query = select(userAchievements).join([
       innerJoin(achievements, achievements.id.equalsExp(userAchievements.achievementId)),
@@ -39,13 +39,54 @@ class UserAchievementsDao extends DatabaseAccessor<AppDatabase>
     }).toList();
   }
 
-  /// Met à jour la progression et vérifie si le succès doit être débloqué
   Future<void> updateProgress(int id, int progress, bool isUnlocked) async {
     await (update(userAchievements)..where((t) => t.id.equals(id))).write(
       UserAchievementsCompanion(
         currentProgress: Value(progress),
         unlocked: Value(isUnlocked),
         unlockDate: Value(isUnlocked ? DateTime.now() : null),
+      ),
+    );
+  }
+
+  Future<void> mergeFromRemote(
+    int userId,
+    int achievementId, {
+    required int remoteProgress,
+    required bool remoteUnlocked,
+    DateTime? remoteUnlockDate,
+  }) async {
+    final existing = await getUserAchievement(userId, achievementId);
+
+    if (existing == null) {
+      await into(userAchievements).insert(
+        UserAchievementsCompanion.insert(
+          userId: userId,
+          achievementId: achievementId,
+          currentProgress: Value(remoteProgress),
+          unlocked: Value(remoteUnlocked),
+          unlockDate: Value(remoteUnlockDate),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+      return;
+    }
+
+    final mergedProgress = max(existing.currentProgress, remoteProgress);
+    final mergedUnlocked = existing.unlocked || remoteUnlocked;
+    final mergedUnlockDate = existing.unlockDate ?? remoteUnlockDate;
+
+    if (mergedProgress == existing.currentProgress &&
+        mergedUnlocked == existing.unlocked &&
+        mergedUnlockDate == existing.unlockDate) {
+      return;
+    }
+
+    await (update(userAchievements)..where((t) => t.id.equals(existing.id))).write(
+      UserAchievementsCompanion(
+        currentProgress: Value(mergedProgress),
+        unlocked: Value(mergedUnlocked),
+        unlockDate: Value(mergedUnlockDate),
       ),
     );
   }

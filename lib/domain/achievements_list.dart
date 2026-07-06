@@ -2,8 +2,6 @@ import 'models/achievement.dart';
 import 'models/achievement_type.dart';
 
 final List<Achievement> initialAchievements = [
-
-  // ── Observations totales ─────────────────────────────────────────────────
   Achievement(
     id: 1,
     name: 'Premiers pas',
@@ -37,7 +35,6 @@ final List<Achievement> initialAchievements = [
     rewardPoints: 250,
   ),
 
-  // ── Espèces uniques ──────────────────────────────────────────────────────
   Achievement(
     id: 3,
     name: 'Collectionneur débutant',
@@ -71,7 +68,6 @@ final List<Achievement> initialAchievements = [
     rewardPoints: 500,
   ),
 
-  // ── Raretés ──────────────────────────────────────────────────────────────
   Achievement(
     id: 5,
     name: 'Coup de chance',
@@ -97,7 +93,6 @@ final List<Achievement> initialAchievements = [
     rewardPoints: 750,
   ),
 
-  // ── Lieux ────────────────────────────────────────────────────────────────
   Achievement(
     id: 7,
     name: 'Voyageur',
