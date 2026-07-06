@@ -43,7 +43,7 @@ dependencies:
   image_picker: ^1.2.1
   tflite_flutter: ^0.12.1
   image: ^4.7.2
-  intl: ^0.20.2
+  intl: ^0.20.3
   location_picker_flutter_map: ^4.1.0
   sqlite3_flutter_libs: ^0.5.41
   flutter_map: ^8.2.2
