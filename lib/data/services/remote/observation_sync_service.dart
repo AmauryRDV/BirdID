@@ -94,7 +94,7 @@ class ObservationSyncService {
           succeeded++;
           debugPrint('Sync: observation ${obs.id} → remoteId $remoteId ✓');
         } else {
-          debugPrint('Sync: observation ${obs.id} → HTTP ${response.statusCode}');
+          debugPrint('Sync: observation ${obs.id} → HTTP ${response.statusCode}: ${response.data}');
           failed++;
         }
       } on DioException catch (e) {
