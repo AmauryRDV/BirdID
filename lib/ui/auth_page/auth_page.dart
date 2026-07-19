@@ -98,6 +98,22 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                       ),
                     ),
+                    if (Navigator.canPop(context))
+                      Positioned(
+                        top: MediaQuery.of(context).padding.top + 8,
+                        left: 8,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black38,
+                              shape: const CircleBorder(),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 Expanded(

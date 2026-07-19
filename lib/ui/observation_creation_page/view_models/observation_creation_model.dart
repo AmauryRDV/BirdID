@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../data/services/local/app_database.dart';
@@ -99,6 +102,19 @@ class ObservationCreationViewModel extends ChangeNotifier {
   }) async {
     _setLoading(true);
     try {
+      String persistentPath;
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        final ext = p.extension(imageFilePath);
+        persistentPath = p.join(
+          dir.path,
+          'obs_${const Uuid().v4()}${ext.isEmpty ? '.jpg' : ext}',
+        );
+        await File(imageFilePath).copy(persistentPath);
+      } catch (_) {
+        persistentPath = imageFilePath;
+      }
+
       final fullDateTime = DateTime(
         _selectedDate.year,
         _selectedDate.month,
@@ -112,7 +128,7 @@ class ObservationCreationViewModel extends ChangeNotifier {
         userId: drift.Value(0),
         birdName: drift.Value(birdData['birdname']),
         latinBirdName: drift.Value(birdData['latinbirdname']),
-        media: drift.Value(imageFilePath),
+        media: drift.Value(persistentPath),
         note: drift.Value(_note),
         date: drift.Value(_selectedDate),
         hour: drift.Value(fullDateTime),

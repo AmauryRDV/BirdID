@@ -1,18 +1,66 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:birdid/domain/models/bird.dart';
 import 'package:birdid/ui/identification_page/identification_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:image/image.dart' as img;
 
+List<Object?> _processImageForInference(Uint8List bytes) {
+  final image = img.decodeImage(bytes);
+  if (image == null) return [null, null, null];
+
+  double? lat, lng;
+  try {
+    final gps = image.exif.gpsIfd;
+    if (!gps.isEmpty) {
+      final latTag = gps[2];
+      final lngTag = gps[4];
+      if (latTag != null && lngTag != null) {
+        final latRef = gps[1]?.toString() ?? 'N';
+        final lngRef = gps[3]?.toString() ?? 'E';
+        double toDeg(dynamic v) {
+          final list = v.toList() as List;
+          if (list.length < 3) return 0;
+          return (list[0] as dynamic).toDouble() +
+              (list[1] as dynamic).toDouble() / 60 +
+              (list[2] as dynamic).toDouble() / 3600;
+        }
+        var la = toDeg(latTag);
+        var lo = toDeg(lngTag);
+        if (latRef.contains('S')) la = -la;
+        if (lngRef.contains('W')) lo = -lo;
+        if (la.abs() >= 0.001 || lo.abs() >= 0.001) {
+          lat = la;
+          lng = lo;
+        }
+      }
+    }
+  } catch (_) {}
+
+  final resized = img.copyResize(image, width: 300, height: 300);
+  final input = List.generate(1, (_) =>
+    List.generate(300, (y) =>
+      List.generate(300, (x) {
+        final pixel = resized.getPixel(x, y);
+        return [pixel.r.toDouble(), pixel.g.toDouble(), pixel.b.toDouble()];
+      })
+    )
+  );
+
+  return [input, lat, lng];
+}
+
 class ScanViewModel extends ChangeNotifier {
   Interpreter? _interpreter;
   List<BirdModel>? _birds;
   List<String>? _labels;
   bool _isModelLoaded = false;
+  (double, double)? _lastGps;
 
   bool get isModelLoaded => _isModelLoaded;
 
@@ -76,6 +124,7 @@ class ScanViewModel extends ChangeNotifier {
     }
 
     File imageFile = File(pickedFile.path);
+    _lastGps = null;
     _showLoading(context);
 
     try {
@@ -92,6 +141,8 @@ class ScanViewModel extends ChangeNotifier {
               builder: (context) => IdentificationPage(
                 imageFile: imageFile,
                 results: results,
+                gpsLat: _lastGps?.$1,
+                gpsLng: _lastGps?.$2,
               ),
             ),
           );
@@ -133,32 +184,18 @@ class ScanViewModel extends ChangeNotifier {
     }
 
     try {
-      final imageData = imageFile.readAsBytesSync();
-      img.Image? originalImage = img.decodeImage(imageData);
+      final imageData = await imageFile.readAsBytes();
+      final processed = await compute(_processImageForInference, imageData);
 
-      if (originalImage == null) {
+      final input = processed[0];
+      if (input == null) {
         debugPrint("❌ Impossible de décoder l'image");
         return null;
       }
 
-      img.Image resizedImage = img.copyResize(
-        originalImage,
-        width: 300,
-        height: 300,
-      );
-
-      var input = List.generate(1, (i) =>
-          List.generate(300, (y) =>
-              List.generate(300, (x) {
-                final pixel = resizedImage.getPixel(x, y);
-                return [
-                  pixel.r.toDouble(),
-                  pixel.g.toDouble(),
-                  pixel.b.toDouble(),
-                ];
-              })
-          )
-      );
+      _lastGps = (processed[1] != null && processed[2] != null)
+          ? (processed[1] as double, processed[2] as double)
+          : null;
 
       debugPrint("🔍 Input shape généré: [1, 300, 300, 3]");
 

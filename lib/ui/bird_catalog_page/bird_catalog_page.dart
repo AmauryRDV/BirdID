@@ -140,7 +140,6 @@ class _BirdGridCard extends StatelessWidget {
                     File(media!),
                     fit: BoxFit.cover,
                     cacheWidth: 300,
-                    cacheHeight: 300,
                     errorBuilder: (_, __, ___) => placeholder,
                   )
                 : placeholder,

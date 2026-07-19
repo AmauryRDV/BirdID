@@ -332,40 +332,41 @@ class _DetailViewState extends State<DetailView> {
                                           color: Colors.grey.shade400)),
                                 ),
 
-                      const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: SizedBox(
-                          height: 180,
-                          child: FlutterMap(
-                            options: MapOptions(
-                              initialCenter: mapPos,
-                              initialZoom: 15,
-                              interactionOptions:
-                                  const InteractionOptions(
-                                      flags: InteractiveFlag.none),
-                            ),
-                            children: [
-                              TileLayer(
-                                urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                userAgentPackageName:
-                                    'com.example.birdid',
+                      if (hasCoords) ...[
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: SizedBox(
+                            height: 180,
+                            child: FlutterMap(
+                              options: MapOptions(
+                                initialCenter: mapPos,
+                                initialZoom: 15,
+                                interactionOptions:
+                                    const InteractionOptions(
+                                        flags: InteractiveFlag.none),
                               ),
-                              if (hasCoords)
+                              children: [
+                                TileLayer(
+                                  urlTemplate:
+                                      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                                  subdomains: const ['a', 'b', 'c', 'd'],
+                                  userAgentPackageName:
+                                      'com.example.birdid',
+                                ),
                                 MarkerLayer(markers: [
                                   Marker(
                                     point: mapPos,
                                     width: 38,
                                     height: 44,
-                                    child:
-                                        const _MapPinMarker(),
+                                    child: const _MapPinMarker(),
                                   ),
                                 ]),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
 
                       const SizedBox(height: 32),
 
@@ -402,7 +403,6 @@ class _DetailViewState extends State<DetailView> {
     final mq = MediaQuery.of(context);
     final photoHeight = mq.size.height * 0.42;
     final cachePixelWidth = (mq.size.width * mq.devicePixelRatio).round();
-    final cachePixelHeight = (photoHeight * mq.devicePixelRatio).round();
 
     return Stack(
       children: [
@@ -414,7 +414,6 @@ class _DetailViewState extends State<DetailView> {
                   File(obs.media!),
                   fit: BoxFit.cover,
                   cacheWidth: cachePixelWidth,
-                  cacheHeight: cachePixelHeight,
                   errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
                       height: photoHeight,
                       iconSize: 60,
