@@ -102,13 +102,18 @@ class ObservationCreationViewModel extends ChangeNotifier {
   }) async {
     _setLoading(true);
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final ext = p.extension(imageFilePath);
-      final persistentPath = p.join(
-        dir.path,
-        'obs_${const Uuid().v4()}${ext.isEmpty ? '.jpg' : ext}',
-      );
-      await File(imageFilePath).copy(persistentPath);
+      String persistentPath;
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        final ext = p.extension(imageFilePath);
+        persistentPath = p.join(
+          dir.path,
+          'obs_${const Uuid().v4()}${ext.isEmpty ? '.jpg' : ext}',
+        );
+        await File(imageFilePath).copy(persistentPath);
+      } catch (_) {
+        persistentPath = imageFilePath;
+      }
 
       final fullDateTime = DateTime(
         _selectedDate.year,
