@@ -83,16 +83,6 @@ class NotebookPage extends StatelessWidget {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const ScanPage()),
-        ),
-        backgroundColor: AppColors.secondary,
-        shape: const CircleBorder(),
-        tooltip: 'Scanner un oiseau',
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
     );
   }
 
@@ -354,7 +344,6 @@ class _GridCard extends StatelessWidget {
                     File(obs.media!),
                     fit: BoxFit.cover,
                     cacheWidth: 300,
-                    cacheHeight: 300,
                     errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
                         iconSize: 32,
                         background: Colors.blue.shade50,
@@ -446,7 +435,6 @@ class _ListCard extends StatelessWidget {
                         File(obs.media!),
                         fit: BoxFit.cover,
                         cacheWidth: 240,
-                        cacheHeight: 240,
                         errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
                             iconSize: 32,
                             background: Colors.blue.shade50,

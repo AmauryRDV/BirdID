@@ -14,11 +14,15 @@ import 'package:provider/provider.dart';
 class IdentificationPage extends StatelessWidget {
   final File imageFile;
   final List<Map<String, dynamic>> results;
+  final double? gpsLat;
+  final double? gpsLng;
 
   const IdentificationPage({
     super.key,
     required this.imageFile,
     required this.results,
+    this.gpsLat,
+    this.gpsLng,
   });
 
   @override
@@ -135,7 +139,8 @@ class IdentificationPage extends StatelessWidget {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () => _navigateToObservationCreation(
-                              context, imageFile, mainBird.toJson()),
+                              context, imageFile, mainBird.toJson(),
+                              gpsLat: gpsLat, gpsLng: gpsLng),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue.shade700,
                             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -171,7 +176,7 @@ class IdentificationPage extends StatelessWidget {
                     const SizedBox(height: 10),
                     ...results.skip(1).map((res) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _SpeciesRow(result: res, imageFile: imageFile),
+                          child: _SpeciesRow(result: res, imageFile: imageFile, gpsLat: gpsLat, gpsLng: gpsLng),
                         )),
                   ],
                   const SizedBox(height: 30),
@@ -187,7 +192,6 @@ class IdentificationPage extends StatelessWidget {
   Widget _buildPhotoHeader(BuildContext context, double photoHeight) {
     final mq = MediaQuery.of(context);
     final cachePixelWidth = (mq.size.width * mq.devicePixelRatio).round();
-    final cachePixelHeight = (photoHeight * mq.devicePixelRatio).round();
 
     return Stack(
       children: [
@@ -198,7 +202,6 @@ class IdentificationPage extends StatelessWidget {
             imageFile,
             fit: BoxFit.cover,
             cacheWidth: cachePixelWidth,
-            cacheHeight: cachePixelHeight,
             errorBuilder: (_, __, ___) => BirdPhotoPlaceholder(
               height: photoHeight,
               iconSize: 60,
@@ -238,7 +241,8 @@ class IdentificationPage extends StatelessWidget {
 }
 
 void _navigateToObservationCreation(
-    BuildContext context, File imageFile, Map<String, dynamic> birdData) {
+    BuildContext context, File imageFile, Map<String, dynamic> birdData,
+    {double? gpsLat, double? gpsLng}) {
   Navigator.of(context).push(
     MaterialPageRoute(
       builder: (navigatorContext) => ChangeNotifierProvider(
@@ -253,6 +257,8 @@ void _navigateToObservationCreation(
         child: ObservationCreationPage(
           imageFile: imageFile,
           birdData: birdData,
+          initialLatitude: gpsLat,
+          initialLongitude: gpsLng,
         ),
       ),
     ),
@@ -306,8 +312,10 @@ class _InfoCard extends StatelessWidget {
 class _SpeciesRow extends StatelessWidget {
   final Map<String, dynamic> result;
   final File imageFile;
+  final double? gpsLat;
+  final double? gpsLng;
 
-  const _SpeciesRow({required this.result, required this.imageFile});
+  const _SpeciesRow({required this.result, required this.imageFile, this.gpsLat, this.gpsLng});
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +362,7 @@ class _SpeciesRow extends StatelessWidget {
           ),
           OutlinedButton(
             onPressed: () =>
-                _navigateToObservationCreation(context, imageFile, bird.toJson()),
+                _navigateToObservationCreation(context, imageFile, bird.toJson(), gpsLat: gpsLat, gpsLng: gpsLng),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: Colors.blue.shade200),
               shape: RoundedRectangleBorder(

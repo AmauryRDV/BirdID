@@ -9,28 +9,6 @@ import '../../core/app_colors.dart';
 class ScanPage extends StatelessWidget {
   const ScanPage({super.key});
 
-  void _showPicker(BuildContext context, ScanViewModel viewModel) {
-    showModalBottomSheet(
-      context: context,
-      builder: (BuildContext bc) {
-        return SafeArea(
-          child: Wrap(
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: const Text('Galerie'),
-                onTap: () {
-                  viewModel.pickAndScanImage(context, ImageSource.gallery);
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final viewModel = Provider.of<ScanViewModel>(context);
@@ -62,35 +40,6 @@ class ScanPage extends StatelessWidget {
             right: 0,
             child: Container(
               color: Colors.black.withOpacity(0.3),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 8.0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Text(
-                        "LOGO",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text("N° V0.2", style: TextStyle(color: Colors.white)),
-                      Text(
-                        "POINTS",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ),
           ),
           Align(
@@ -112,7 +61,7 @@ class ScanPage extends StatelessWidget {
                     icon: Icons.photo_library,
                     label: "Galerie",
                     color: AppColors.secondary,
-                    onPressed: () => _showPicker(context, viewModel),
+                    onPressed: () => viewModel.pickAndScanImage(context, ImageSource.gallery),
                   ),
                 ],
               ),

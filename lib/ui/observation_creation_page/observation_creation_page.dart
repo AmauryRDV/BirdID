@@ -9,11 +9,15 @@ import 'package:birdid/ui/common_widgets/card_section_header.dart';
 class ObservationCreationPage extends StatefulWidget {
   final File imageFile;
   final Map<String, dynamic> birdData;
+  final double? initialLatitude;
+  final double? initialLongitude;
 
   const ObservationCreationPage({
     super.key,
     required this.imageFile,
     required this.birdData,
+    this.initialLatitude,
+    this.initialLongitude,
   });
 
   @override
@@ -34,7 +38,18 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
     final viewModel = context.read<ObservationCreationViewModel>();
     dateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(viewModel.selectedDate));
     timeController = TextEditingController();
-    locationController = TextEditingController(text: viewModel.location);
+
+    if (widget.initialLatitude != null && widget.initialLongitude != null) {
+      final locStr =
+          "${widget.initialLatitude!.toStringAsFixed(4)}, ${widget.initialLongitude!.toStringAsFixed(4)}";
+      viewModel.setLatitude(widget.initialLatitude);
+      viewModel.setLongitude(widget.initialLongitude);
+      viewModel.setLocation(locStr);
+      locationController = TextEditingController(text: locStr);
+    } else {
+      locationController = TextEditingController(text: viewModel.location);
+    }
+
     noteController = TextEditingController(text: viewModel.note)
       ..addListener(() => viewModel.setNote(noteController.text));
   }
@@ -171,6 +186,34 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
       );
     }
 
+    Widget buildGenderChip(String label, IconData icon) {
+      final isSelected = viewModel.selectedGender == label;
+      return GestureDetector(
+        onTap: () => viewModel.setSelectedGender(label),
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.28,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.blue.shade700 : const Color(0xFFF2F4F8),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: isSelected
+                    ? Colors.blue.shade700
+                    : Colors.grey.shade300),
+          ),
+          child: Column(children: [
+            Icon(icon,
+                color: isSelected ? Colors.white : Colors.grey.shade600,
+                size: 20),
+            Text(label,
+                style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.grey.shade600,
+                    fontSize: 12)),
+          ]),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF2F4F8),
       appBar: AppBar(
@@ -249,6 +292,19 @@ class _ObservationCreationPageState extends State<ObservationCreationPage> {
                 buildChoiceChip('Petit', Icons.height),
                 buildChoiceChip('Moyen', Icons.height),
                 buildChoiceChip('Grand', Icons.height),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+            const CardSectionHeader(
+                icon: Icons.person_outline, label: "Sexe"),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                buildGenderChip('Mâle', Icons.male),
+                buildGenderChip('Femelle', Icons.female),
+                buildGenderChip('Inconnu', Icons.question_mark),
               ],
             ),
 

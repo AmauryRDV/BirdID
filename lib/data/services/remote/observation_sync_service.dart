@@ -74,6 +74,7 @@ class ObservationSyncService {
           'size': _mapSize(obs.size),
           'gender': _mapGender(obs.gender),
           'client_id': clientId,
+          if (obs.latinBirdName.isNotEmpty) 'latinbirdname': obs.latinBirdName,
           if (obs.note != null && obs.note!.isNotEmpty) 'note': obs.note,
           if (obs.latitude != null) 'latitude': obs.latitude.toString(),
           if (obs.longitude != null) 'longitude': obs.longitude.toString(),
@@ -93,7 +94,7 @@ class ObservationSyncService {
           succeeded++;
           debugPrint('Sync: observation ${obs.id} → remoteId $remoteId ✓');
         } else {
-          debugPrint('Sync: observation ${obs.id} → HTTP ${response.statusCode}');
+          debugPrint('Sync: observation ${obs.id} → HTTP ${response.statusCode}: ${response.data}');
           failed++;
         }
       } on DioException catch (e) {
@@ -310,7 +311,7 @@ class ObservationSyncService {
             birdId: Value(int.tryParse(item['birdid'].toString()) ?? 0),
             userId: const Value(0),
             birdName: Value(item['birdname']?.toString() ?? ''),
-            latinBirdName: const Value(''),
+            latinBirdName: Value(item['latinbirdname']?.toString() ?? ''),
             date: Value(date),
             hour: Value(hour),
             note: Value(item['note']?.toString()),

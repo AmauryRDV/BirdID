@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapPickerPage extends StatefulWidget {
@@ -33,6 +34,44 @@ class _MapPickerPageState extends State<MapPickerPage> {
         child: const Icon(Icons.location_on, color: Colors.red, size: 40.0),
       ),
     );
+
+    if (widget.initialLocation == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _moveToUserLocation());
+    }
+  }
+
+  Future<void> _moveToUserLocation() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) return;
+      }
+      if (permission == LocationPermission.deniedForever) return;
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      );
+
+      if (!mounted) return;
+      final pos = LatLng(position.latitude, position.longitude);
+      setState(() {
+        _pickedLocation = pos;
+        _address = "${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}";
+        _markers
+          ..clear()
+          ..add(Marker(
+            width: 80.0,
+            height: 80.0,
+            point: pos,
+            child: const Icon(Icons.location_on, color: Colors.red, size: 40.0),
+          ));
+      });
+      _mapController.move(pos, 15.0);
+    } catch (_) {}
   }
 
   @override
@@ -43,6 +82,13 @@ class _MapPickerPageState extends State<MapPickerPage> {
             style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.blue.shade900,
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            onPressed: _moveToUserLocation,
+            icon: const Icon(Icons.my_location),
+            tooltip: 'Ma position',
+          ),
+        ],
       ),
       body: Stack(
         children: [
